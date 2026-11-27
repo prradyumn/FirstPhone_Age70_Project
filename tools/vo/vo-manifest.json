@@ -1,0 +1,314 @@
+[
+ {
+  "id": "dadi_gift",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Beta, it’s Dadi! A phone is coming for me this Diwali. I run the farm, but I have never used a touch phone. Please set it up for me. Nobody here can help me. I want to call you all by myself!",
+  "file": "assets/vo/dadi_gift.mp3"
+ },
+ {
+  "id": "dadi_start",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Alright, beta. Let me try to call you.",
+  "file": "assets/vo/dadi_start.mp3"
+ },
+ {
+  "id": "dadi_tap",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "The phone didn’t hear me, beta.",
+  "file": "assets/vo/dadi_tap.mp3"
+ },
+ {
+  "id": "dadi_small",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "These letters are so small. My glasses are on the shelf.",
+  "file": "assets/vo/dadi_small.mp3"
+ },
+ {
+  "id": "dadi_words",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "What is written here? I can’t read these words.",
+  "file": "assets/vo/dadi_words.mp3"
+ },
+ {
+  "id": "dadi_glare",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Arre, the sun is on the screen! I can’t see anything.",
+  "file": "assets/vo/dadi_glare.mp3"
+ },
+ {
+  "id": "dadi_menu",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Now what has opened? I only pressed it once.",
+  "file": "assets/vo/dadi_menu.mp3"
+ },
+ {
+  "id": "dadi_nosign",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Did it work? Nothing happened, so I pressed again.",
+  "file": "assets/vo/dadi_nosign.mp3"
+ },
+ {
+  "id": "dadi_wrongapp",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Beta, where is the green button? This is not the phone.",
+  "file": "assets/vo/dadi_wrongapp.mp3"
+ },
+ {
+  "id": "dadi_names",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Which one is you, beta? All the names look the same.",
+  "file": "assets/vo/dadi_names.mp3"
+ },
+ {
+  "id": "dadi_wrongperson",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Arre, this is not you! Wrong person, wrong person.",
+  "file": "assets/vo/dadi_wrongperson.mp3"
+ },
+ {
+  "id": "dadi_giveup",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Let it be, beta. I’ll try again tomorrow.",
+  "file": "assets/vo/dadi_giveup.mp3"
+ },
+ {
+  "id": "dadi_success",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "It’s ringing! Beta, can you hear me?",
+  "file": "assets/vo/dadi_success.mp3"
+ },
+ {
+  "id": "dadi_photo",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Oh, there is your face! I just touch you and it calls?",
+  "file": "assets/vo/dadi_photo.mp3"
+ },
+ {
+  "id": "dadi_better",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Yes, this is better. Much better.",
+  "file": "assets/vo/dadi_better.mp3"
+ },
+ {
+  "id": "dadi_voiceIntro",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "My hands are full of flour, beta. I want to send you a voice message.",
+  "file": "assets/vo/dadi_voiceIntro.mp3"
+ },
+ {
+  "id": "dadi_voiceok",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "I pressed the big button and spoke. It’s gone? Wah!",
+  "file": "assets/vo/dadi_voiceok.mp3"
+ },
+ {
+  "id": "dadi_pensionIntro",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "The pension should have come today. Did the message arrive?",
+  "file": "assets/vo/dadi_pensionIntro.mp3"
+ },
+ {
+  "id": "dadi_pensionok",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Three thousand rupees. Good, it has come.",
+  "file": "assets/vo/dadi_pensionok.mp3"
+ },
+ {
+  "id": "dadi_pensionbad",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Hmm, that is not the pension. These numbers confuse me.",
+  "file": "assets/vo/dadi_pensionbad.mp3"
+ },
+ {
+  "id": "dadi_videoIntro",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "I’m in the field with the basket, and someone is calling!",
+  "file": "assets/vo/dadi_videoIntro.mp3"
+ },
+ {
+  "id": "dadi_videook",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Arre, I can see your face in the middle of my field!",
+  "file": "assets/vo/dadi_videook.mp3"
+ },
+ {
+  "id": "dadi_swipe",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "It keeps slipping! One hand is holding the basket.",
+  "file": "assets/vo/dadi_swipe.mp3"
+ },
+ {
+  "id": "dadi_missedD",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "It stopped ringing. I could not pick it up in time.",
+  "file": "assets/vo/dadi_missedD.mp3"
+ },
+ {
+  "id": "dadi_popup",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "What is this box? It came on its own.",
+  "file": "assets/vo/dadi_popup.mp3"
+ },
+ {
+  "id": "dadi_popupok",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Good. The box has gone away.",
+  "file": "assets/vo/dadi_popupok.mp3"
+ },
+ {
+  "id": "dadi_updatefail",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "I pressed the big button, and now the phone is busy for forty minutes!",
+  "file": "assets/vo/dadi_updatefail.mp3"
+ },
+ {
+  "id": "dadi_flag",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Beta, if I cannot call you, what is this phone for?",
+  "file": "assets/vo/dadi_flag.mp3"
+ },
+ {
+  "id": "dadi_ship",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "You have thought of my whole day. Send it, beta.",
+  "file": "assets/vo/dadi_ship.mp3"
+ },
+ {
+  "id": "dadi_final",
+  "who": "dadi",
+  "voice": "Solly Rajan Philips",
+  "voice_id": "n4fEDQwxuAjplyp0aJy4",
+  "text": "Hello? Beta! It’s me, Dadi! I called you all by myself! Happy Diwali! Now tell me, did you eat?",
+  "file": "assets/vo/dadi_final.mp3"
+ },
+ {
+  "id": "raghu_intro",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "Ram Ram! I’m Raghu, Dadi’s neighbour. I want a phone too! But I can’t read any letters. My ears are weak. And I’m always out with my cows, one hand on the rope.",
+  "file": "assets/vo/raghu_intro.mp3"
+ },
+ {
+  "id": "raghu_script",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "What are these marks? I can’t read them. Hindi, English, it’s all the same to me.",
+  "file": "assets/vo/raghu_script.mp3"
+ },
+ {
+  "id": "raghu_rnames",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "Which one is my son Mohan? I know his face, not his name!",
+  "file": "assets/vo/raghu_rnames.mp3"
+ },
+ {
+  "id": "raghu_missed",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "It rang? I didn’t hear anything! The cows were making noise.",
+  "file": "assets/vo/raghu_missed.mp3"
+ },
+ {
+  "id": "raghu_swipe",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "One hand is on the rope. I can’t do this sliding business!",
+  "file": "assets/vo/raghu_swipe.mp3"
+ },
+ {
+  "id": "raghu_tap",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "Arre, it did not listen to my finger.",
+  "file": "assets/vo/raghu_tap.mp3"
+ },
+ {
+  "id": "raghu_ok1",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "Mohan! Mohan, beta, it’s your father! It works!",
+  "file": "assets/vo/raghu_ok1.mp3"
+ },
+ {
+  "id": "raghu_ok2",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "It shook in my pocket and it lit up. I saw it! Hello, Mohan?",
+  "file": "assets/vo/raghu_ok2.mp3"
+ },
+ {
+  "id": "raghu_end",
+  "who": "raghu",
+  "voice": "Shiv - Mature Deep Voice",
+  "voice_id": "LrnwgcdTLxc99sutUxGU",
+  "text": "This phone is made for me. Very good, very good!",
+  "file": "assets/vo/raghu_end.mp3"
+ }
+]

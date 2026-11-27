@@ -1,0 +1,138 @@
+# First Phone, Age 70 — project context
+
+Project overview and full handoff context. (Same content as CLAUDE.md, which Claude Code reads automatically.)
+
+## 1. What this is
+
+An 8-stage, ~25-minute learning game for **SKAI Space · Design & Innovation · Grade 6**. The original brief is in `docs/First_Phone_Age_70_Mission_Brief.pdf`.
+
+**Problem statement shown to the player:** Dadi (70) is getting her first smartphone for Diwali. She runs the farm and keeps the accounts but has never used a touchscreen, and once the phone reaches her village nobody can help her. The player sets the phone up, then plays *as Dadi* (her eyes, hands, language, sunny courtyard) until she can call them on her own. You win when Dadi calls you.
+
+**Learning objectives the game must convey**
+
+1. Empathy: designing for someone else means using it through *their* context (eyes, hands, language, place), not your own taste.
+2. Prototyping as thinking: a first prototype exists to show you what is wrong.
+3. One question per prototype: each build loop answers one question with one change, then you test and log.
+4. Fixes can regress: a change for one task can break an earlier one (Dadi's Day re-checks all tasks).
+5. Set a "good enough" standard before shipping.
+6. Ideas vs features: a design principle should transfer to a new user (Raghu Kaka) whose needs differ.
+7. Looks (wallpapers) score 0 — they don't help Dadi call you.
+
+## 2. Stage flow (scene functions in `game/src`)
+
+| # | Stage | Scenes |
+|---|-------|--------|
+| 0 | Title + problem statement | `sTitle` → `sProblem` (in 08_guide.js) |
+| 1 | The Gift | `sGift` (Dadi voice note) → `sGuess` (pinned guess, unscored) |
+| 2 | Your Setup | `sSetup` (tabs: 1 Apps / 2 Size & wallpaper, 60 s clock). `sSetupIntro` is now just an alias. |
+| 3 | Be Dadi | `sBeDadiIntro` → `sBeDadi` (play as Dadi via `playArena`, find ≥3 Discovery Cards) → `sUnlock` (guess vs reality) |
+| 4 | Prototype Sprint ("Fix It" in the UI) ×3 rounds | `sAsk` (pick ONE question) → `sBuild` (only the matching tool unlocked, 60 s) → `sTest` (play as Dadi) → `sLog` (before/after metrics) |
+| 5 | Dadi's Day (4 jobs) | `sDayIntro` → `sDayPrep` (ADJUST via `quickBuild` with a ★ TRY THESE tab / START JOB) → `sDayPlay` → `sDayAfter` (this job = what really happened; earlier jobs re-checked, regressions flagged) |
+| 6 | Ready to Ship? | `sStandard` (pick standard tiles) → `sCheck` |
+| 7 | Raghu Kaka (no hints, 2 rounds) | `sRaghuIntro` → `sRaghuBuild` (tap one of his 4 needs for each change) → `sRaghuTest` (call Mohan, then answer in pocket) → `sRaghuResult` → `sPrinciple` |
+| 8 | Phone Ships | `sCall` (Dadi calls you) → `sCFU` (end-of-mission check, `cfu.html` in a full-window iframe) → `sResults` (badge, design log incl. quick-check score, copy log, play again) |
+
+`gate(n, fn)` in 07_motion.js shows the full-screen stage card once before a stage's first scene.
+
+## 3. Code layout
+
+Plain HTML/CSS/JS, no framework, no bundler. Fixed **1920×1080 logical stage**, scaled to fit the window (`fit()`).
+
+```
+game/
+  index.html        loads fonts, game.css, GSAP 3.13 (jsdelivr CDN), game.js
+  game.css          all styles (SKAI Design & Innovation tokens at top)
+  game.js           BUILT FILE — never edit; run build.sh
+  build.sh          concatenates src/ in order → game.js and syntax-checks
+  src/01_core.js    helpers ($, $$, h, esc, A=asset path), APPS/CONTACTS data, defaultCfg, state S + evidence log S.ev,
+                    WebAudio SFX, speechSynthesis say()/speak() with subtitle bubbles, points, chrome (exit, rail, timer, hint bulb),
+                    cta(), modal, INFO/problem text, CTX_DADI/CTX_RAGHU, scene(), nudge(), pinGuess()
+  src/02_phone.js   Phone(parent, opts) simulator: home screen, dock, apps (dialer, messages, chat, voice note, bank SMS),
+                    incoming call, update pop-up, pocket mode. Simulation layers for Dadi (blur, squiggled non-Hindi text, glare,
+                    tap-fail chance, long-press menus, no feedback) and Raghu (all script squiggled, hearing, one hand).
+                    Patience meter; awards Discovery Cards via onCard.
+  src/03_rules.js   CARDS (Discovery Cards), DLINES/RLINES (voice lines), TK toolkit definitions (TK_BASE, TK_DAY),
+                    getOpt/setOpt, QTILES (sprint questions), TASKS + evaluate(cfg, task) → blockers/struggles,
+                    toolkitPanel() with modes: 'focus' (only unlocked tools, big), 'tabs' (SEE/TOUCH/FIND/CALLS/LOOKS), default list
+  src/04_stages_a.js Stages 1–4, personaCard(), playArena() (persona card left, phone centre, task/patience/cards right)
+  src/05_stages_b.js Stages 5–8, quickBuild(), taskStrip()
+  src/07_motion.js  GSAP wrappers (Motion.*), stage-card wipes, gate()
+  src/08_guide.js   Guidance: hand pointer + soft glow on the next thing to tap (point/next), idle nudges,
+                    objective line, coach() spotlight tours (blurred dim + feathered SVG mask cut-out + tip card), sProblem()
+  src/06_boot.js    boot (must be concatenated LAST); exposes window.__G for tests
+  assets/           webp art (characters CHR-*, icons ICN-*, wallpapers WP-*, stage cards STG-*, FX-*, KEY-* art)
+```
+
+**Build order matters:** `01 02 03 04 05 07 08 06`.
+
+### Key conventions
+- Every screen calls `scene(name, wallpaper)`, which clears the old scene, coach tours, build clock and live phones (`window.__phones`).
+- Every screen should set `HINTS[name]`, call `nudge(...)` with the next action, and have one primary `cta()`. Gated CTAs use `{ off: true, offMsg }` then `btn.setOff(false)`.
+- Coach tours: `coach(key, steps, onDone, delay)`. Each runs once (`G.seenCoach`). Steps: `{ el, t, d, tap?, last? }`. The 60-s build clock pauses while a tour is open.
+- Evidence for the design log goes in `S.ev` (guess, setup, cards, sprint loops, day, standard, raghu, principle).
+- Points: Discovery Card +50, task completed +100, build inside the clock +20, looks +0.
+- Prefer `prefers-reduced-motion`-safe animation via `Motion.*` (falls back when GSAP is missing).
+
+## 4. Run, build, test
+
+```bash
+cd game && ./build.sh                 # after editing anything in src/
+python3 -m http.server 8765           # from game/, then open http://localhost:8765
+```
+(Or VS Code "Live Server" on `game/index.html`. Opening the file directly via file:// mostly works but the speech voices and fonts behave better over http.)
+
+Automated checks (Playwright), from `tools/`:
+```bash
+npm install && npx playwright install chromium
+npm run serve &                       # serves ../game on :8765 (if that port is taken, serve elsewhere and run tests with PORT=xxxx)
+node play.js                          # full scripted playthrough of all 8 stages; prints evidence JSON, POINTS, ERRORS []
+NOCOACH=1 node shots.js sSetup sBeDadi sBuild sTest sDayPrep:0 sRaghuBuild   # jump to scenes & screenshot → ../shots/
+node tour.js                          # screenshots of the spotlight tours
+python3 mont.py out sSetup sBeDadi    # 2-up montage of shots (needs Pillow)
+```
+Tests click with `force: true` because the CTA glow animations keep elements "not stable". `play.js` switches toolkit tabs via `.tk-tab[data-keys]` before clicking chips.
+
+## 5. Design system & UX decisions (keep these)
+- **Skin:** SKAI Figma design system, *Design & Innovation* skin. Fonts: Chakra Petch (headings/buttons), Inter (body), Noto Sans Devanagari. Colours: purple #5B2E85, cyan #22D3EE, teal #20C4DD, yellow #FEE714 (see `:root` in game.css). The structure of the source Figma page is in `design/`.
+- Big, bold text and big targets; one primary action per screen; yellow nudge bubble from the hint bulb always says what to do next.
+- Problem statement is stated clearly up front (`sProblem`), with a mission banner and four step chips.
+- Tutorials use a **soft spotlight**: blurred, dimmed background, feathered rounded cut-out around the target, and a white tip card with an arrow. No hard square outlines.
+- **Declutter pass (latest):** play screens = persona card | phone | task + cards. Setup = one tabbed panel + phone. Sprint build shows only the one unlocked tool. Full toolkits are grouped into tabs. The pinned guess shows only until the guess-vs-reality reveal (stage ≤ 3).
+- **Realistic phone (latest):** metal frame with side buttons, punch-hole camera, SVG status icons, 3-button Android nav, glass reflection, clock widget (small icon size only), frosted dock with Phone/Messages/Chat/Camera (only when > 6 apps, not large icons, not high contrast), white status bar inside apps.
+- English-only UI; Dadi's simulated view shows squiggles for text she can't read (numbers stay readable).
+- **Voice-over (ElevenLabs):** every spoken line has a recorded clip in `game/assets/vo/<who>_<key>.mp3` (39 clips: all `DLINES` incl. the `gift` voice note, all `RLINES`). `speak()` plays the clip; if it is missing or can't play, the browser's speechSynthesis reads the line instead. Subtitles stay on screen either way.
+  - Voices (in `tools/vo/voices.json`): Dadi = *Solly Rajan Philips* (`n4fEDQwxuAjplyp0aJy4`), Raghu Kaka = *Shiv – Mature Deep Voice* (`LrnwgcdTLxc99sutUxGU`), model `eleven_multilingual_v2`.
+  - After changing or adding a line in `DLINES`/`RLINES`: `ELEVENLABS_API_KEY=... node tools/vo/generate_vo.js <id>` (e.g. `dadi_start`), or with no ids to make only missing clips; `--force` remakes all. The key comes from the environment and is never stored in the project. `tools/vo/vo-manifest.json` lists every clip and its text.
+  - Dadi's final call clip says "Beta"; the subtitle shows the student's name (`opts.vo: 'final'`).
+
+### Grade 5 simplicity rules (keep these; added in the simplification pass)
+Audience is a Grade 5 student (the brief says Grade 6; designing for Grade 5 reading level serves both).
+- **One "where am I" + one "what to do".** The top bar (`#objective`, `objFor()`) only shows `STAGE n OF 8 · name · step`; the pinned guess rides in it until the reveal. The yellow `nudge()` is the only "do this now" line. No ribbons, no repeated instruction cards.
+- **`setStage(n)` uses the brief's stage number (1–8)**, so the rail, the Info modal and `S.ev.cards[].stage` agree.
+- **No mission countdown.** The clock pill in the top-right only appears during 60-second builds (`#ctrlBar.building`).
+- **Kid words:** short sentences, no unexplained jargon ("Prototype 1: a quick first try", "feature = one button, idea = WHY it works"). UI says "job" for tasks and "round" for loops. Body text ≥ ~20px at 1920 logical.
+- **Everything traces back to the persona:** every Discovery Card's `ctx` is one of Dadi's EYES/HANDS/LANGUAGE/PLACE; Raghu's tags are exactly his 4 `CTX_RAGHU` needs (tap chips, no dropdowns).
+- **Scaffolds fade:** Stage 4 = one unlocked tool; Stage 5 = all tools with a `★ TRY THESE` tab (`DAY[].tools`); Stage 6–7 = all tools, no suggestions; Stage 7 has no hints.
+- **Cards are earned by playing:** passive cards (blur, sun, script, many apps) are queued with `soon()` in the phone and only start once the student taps the phone as Dadi (`arm()`), never during a tour. Patience only drains after that too.
+- Coach tours are 2–3 steps max, and only where a new kind of interaction appears.
+
+### End-of-mission check (CFU)
+- `game/cfu.html` is a **built file**. Edit the questions in `tools/cfu/cfu-data.json`, then run
+  `python3 tools/cfu/scripts/build_cfu.py tools/cfu/cfu-data.json --out game/cfu.html` (it validates against the SKAI CFU Bank rules and refuses to build on errors).
+  Check it with `node tools/cfu/scripts/smoke_test.js game/cfu.html` (add `--wrong`, `--mobile`, `--shots DIR`).
+- 9 questions, G5 rules, self mission. Skills: **Empathy**, **Reasoning** (prototyping as thinking: one change per test, before/after evidence, why a fix didn't transfer), **Self-direction & agency** (retry after failure, don't break what worked, own standard). At least one Match, one Sequence and one transfer question.
+- `sCFU()` puts the page in a full-window iframe (outside the scaled stage). On the template's `skai-cfu-complete` postMessage it stores the payload in `S.ev.cfu` (so it is in the copied design log) and shows SEE MY RESULTS. `scene()` removes the iframe.
+- `tools/cfu/assets/cfu-template.html` is the SKAI template with one fix: `backHref: null` no longer crashes the page.
+
+## 6. Linked work (outside this folder)
+- **Live game (Claude artifact):** https://claude.ai/artifact/7S2bTP1LZWbpef97TCuXos
+- **Storyboard + game flow doc (Claude Docs):** https://claude.ai/artifact/3Ko49sdjtWddj3pbEMZqsz
+- **Figma screens & components:** file key `i1s32kxi5dmWJZp3qdQrPe` (pages: Screens S01–S19, Components, Asset List), in the SwiftChat team.
+- **SKAI source design system:** https://www.figma.com/design/iJdgDiZbq1olpbazhfncqZ/SKAI-final?node-id=618-12456
+- **2D art:** made with ChatGPT; PNG originals sit in the parent `Dadis_Shoes_Assets` folder (see its `CONTEXT.md` and `manifest.csv` for the art bible). The game uses webp copies in `game/assets/`.
+- **3D blockouts (Blender 5.x, bpy):** `blender/` — scripts `a01_phone.py`, `a02_gift_props.py`, `a03_scenes.py`, `lib.py`; outputs (.blend/.glb/previews) in `blender/out/`. Not yet used in the web game.
+
+## 7. Ideas / open items
+- Optional: swap 2D wallpapers in play screens for renders of the 3D courtyard/pasture.
+- Voice-over clips are done (ElevenLabs). Re-run `tools/vo/generate_vo.js` for any line you change.
+- Keep `tools/play.js` passing after any change to selectors, CTAs or scene names.

@@ -1,0 +1,17 @@
+# First Phone, Age 70 — 3D blockouts v1 (Blender 5.3, built with bpy)
+
+Units: metres, Z-up in .blend (glTF exports are Y-up). Stylised palette: purple #5B2E85, cyan #22D3EE,
+terracotta, marigold, leaf green, off-white. All geometry is scripted (see `scripts/`), so every asset can be rebuilt.
+
+| ID | File(s) | What it is | Size | Material slots | Refine next |
+|---|---|---|---|---|---|
+| 3D-01 | 3D-01_phone.blend / .glb, preview_3D-01_phone.png | Hero Android phone. Screen faces +Z. Separate mesh **PH_Screen** with material **SCR_UI**; UV 0–1 fills the 1080×2340 screen rectangle exactly (A1 = bottom-left). Image node named `UI_Texture` (currently a colour-grid test image) — swap in game UI renders. | 75 × 160 × 9 mm (screen 69.0 × 149.5 mm) | PH_Body, PH_Frame, PH_Glass_Black, SCR_UI, PH_Lens, PH_Buttons | Brand-neutral detailing (speaker slot, USB-C port), slightly thicker bezel chin, a cheap-phone look (Dadi's phone shouldn't read as a flagship). |
+| 3D-02 | 3D-02_gift.blend / .glb, preview_3D-02_gift.png | Diwali parcel, two collections: `3D-02_Gift_Closed`, `3D-02_Gift_Open` (lid off, leaning; cyan tissue puffs). Box is a hollow shell with card interior. | 300 × 300 × 200 mm box, 50 mm lid | GF_Wrap_Purple, GF_Ribbon_Marigold, GF_Inside_Card, GF_Tissue_Cyan | Paper-wrap texture with marigold/diya pattern, softer bow shape, the phone box inside the open state. |
+| 3D-09 | 3D-09_props.blend / .glb, preview_3D-09_props.png, preview_3D-09_props_smalls.png | Prop kit, one collection per prop, origins at base-centre: PR_Basket, PR_FlourBowl (steel bowl + atta), PR_ReadingGlasses, PR_Diya (emissive flame), PR_Charpai (rope cot), PR_StickRope (lathi + rope coil), PR_Matka. | Charpai 1.9 × 0.9 × 0.45 m; matka Ø0.37 m; basket Ø0.46 m; glasses 0.12 m wide | PR_Wood, PR_Rope, PR_Clay_Terracotta, PR_Steel, PR_Flour, PR_Cane_Basket, PR_Glasses_Frame/Lens, PR_Diya_Flame, PR_Matka_Band | Real weave on basket and charpai (currently ring/strip blockout), hand-painted clay textures, rope as curve geometry. |
+| 3D-04 | 3D-04_courtyard_greybox.blend, preview_3D-04_courtyard.png | GREYBOX of Dadi's courtyard: back wall with doorway + purple door, terracotta plinth, side walls, wall shelf with reading glasses, charpai + basket, tulsi planter, matkas on a stand, hand pump, sky card. Midday sun. Camera 16:9, centre kept clear for the 2D phone UI. | ~12 × 10 m | ENV_* and PRP_* materials | Final architecture (niches, steps, roof line), set dressing, final lighting pass; add the softer "late afternoon" variant. Glasses are scaled 2.2× in this greybox for readability only. |
+| 3D-07 | 3D-07_pasture_greybox.blend, preview_3D-07_pasture.png | GREYBOX pasture: ground, distant hills, mustard field band, tree, rope post with stick + rope, 3 blocky cow stand-ins (white and tan), sky card. Camera 16:9. | ~80 m ground | ENV_*, PRP_Cow_* | Replace blocky cows with sculpted stylised zebu (hump, dewlap), grass scatter, path, Raghu's spot by the post. |
+
+Not built yet from the 3D list: 3D-03 city bedroom, 3D-05 farm field, 3D-06 village kitchen, 3D-08 Diwali-night courtyard, 3D-10 aged hand poses.
+
+Rebuild: `python scripts/a01_phone.py`, `python scripts/a02_gift_props.py`, `python scripts/a03_scenes.py courtyard|pasture` (needs `pip install bpy==5.3.0`; scripts write to /home/claude/blender/out — edit `OUT` in `scripts/lib.py`).
+Previews: Cycles CPU, 24–32 samples, denoised, Standard view transform.

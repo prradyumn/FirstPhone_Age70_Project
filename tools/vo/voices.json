@@ -1,0 +1,13 @@
+{
+  "model_id": "eleven_multilingual_v2",
+  "dadi": {
+    "name": "Solly Rajan Philips",
+    "voice_id": "n4fEDQwxuAjplyp0aJy4",
+    "settings": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.25, "use_speaker_boost": true, "speed": 0.92 }
+  },
+  "raghu": {
+    "name": "Shiv - Mature Deep Voice",
+    "voice_id": "LrnwgcdTLxc99sutUxGU",
+    "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true, "speed": 0.95 }
+  }
+}

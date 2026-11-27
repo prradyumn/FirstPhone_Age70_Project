@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Build game.js", "type": "shell", "command": "./build.sh", "options": { "cwd": "${workspaceFolder}/game" }, "group": { "kind": "build", "isDefault": true } },
+    { "label": "Serve game (:8765)", "type": "shell", "command": "python3 -m http.server 8765", "options": { "cwd": "${workspaceFolder}/game" }, "isBackground": true },
+    { "label": "Playthrough test", "type": "shell", "command": "node play.js", "options": { "cwd": "${workspaceFolder}/tools" } }
+  ]
+}

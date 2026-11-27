@@ -1,0 +1,11 @@
+{
+  "name": "firstphone-tools",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server 8765 --directory ../game",
+    "play": "node play.js",
+    "shots": "node shots.js",
+    "tour": "node tour.js"
+  },
+  "dependencies": { "gsap": "^3.13.0", "playwright": "^1.48.0" }
+}
