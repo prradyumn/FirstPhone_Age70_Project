@@ -35,17 +35,8 @@ const NEEDS = [
   { k: 'LANGUAGE', ic: 'ICN-CX_03_language', t: 'She reads <b>Hindi</b>. English words look like squiggles to her.', at: () => SPOTS.calendar },
   { k: 'PLACE', ic: 'ICN-CX_04_place', t: 'She is outside in <b>strong sun</b> all day. A shiny screen is hard to see.', at: () => W.camera.position.clone().addScaledVector(SUN_DIR, 60) },
 ];
-function personaStrip(sc) {
-  const lit = new Set(S.cards.map(id => CARDS[id] && CARDS[id].ctx));
-  const el = h(`<div class="w-persona"><img class="av" src="${A('CHR-A_01_dadi')}" alt=""><div class="nm"><small>YOU ARE</small>DADI, 70</div>
-    ${NEEDS.map(n => `<div class="need ${lit.has(n.k) ? 'lit' : ''}" data-k="${n.k}"><img src="${A(n.ic)}" alt=""><span>${n.k}</span></div>`).join('')}</div>`);
-  sc.appendChild(el); return el;
-}
+/* the persona strip and lightNeed() are the shared ones from the classic code (04_stages_a.js), so every screen matches */
 function skipBtn(sc, fn) { const b = h(`<button class="w-skip" type="button">SKIP ▸</button>`); b.onclick = () => { SFX.ui(); fn(); }; sc.appendChild(b); return b; }
-function lightNeed(ctx) {
-  const n = document.querySelector(`.w-persona .need[data-k="${ctx}"]`); if (!n) return;
-  n.classList.add('lit'); n.classList.remove('ping'); void n.offsetWidth; n.classList.add('ping');
-}
 
 /* ---------- 1 + 2: fly-in and the four needs ---------- */
 export async function wBeDadiIntro(classic) {
@@ -188,7 +179,7 @@ export async function wPlay(retry) {
   });
   $('#scene .panel').classList.add('w-glass');
   coach('wBeDadi', [
-    { el: phone.el, t: 'This is Dadi’s phone', d: 'You see it the way <b>Dadi</b> does: blurry words, sun on the glass, taps that miss. <b>Call yourself.</b>' },
+    { el: phone.el, t: 'Tap the phone like Dadi', d: 'This is her phone the way <b>she</b> sees it. Try to open the green <b>Phone</b> app.', doIt: true, until: () => phone.metrics.taps > 0, after: 1100 },
     { el: '#scene .cards-grid', t: 'Find 3 Discovery Cards', d: 'Each problem you hit becomes a card, and lights up one of her needs.', last: 'LET’S PLAY' },
   ], null, 1100);
   if (!retry) setTimeout(() => dadiVoiceFor('start'), 500);
@@ -199,7 +190,7 @@ export async function wPlay(retry) {
   let seen = S.cards.length;
   const chk = setInterval(() => {
     if (!go.isConnected) return clearInterval(chk);
-    while (seen < S.cards.length) { const c = CARDS[S.cards[seen++]]; if (c) { lightNeed(c.ctx); react(); punch(2); shake(.04); if (c.ctx === 'PLACE') sunFlare(); } }
+    while (seen < S.cards.length) { const c = CARDS[S.cards[seen++]]; if (c) { react(); punch(2); shake(.04); if (c.ctx === 'PLACE') sunFlare(); } }
     if (S.cards.length >= 3 && go.classList.contains('off')) { go.setOff(false); toast('✔', 'You found 3 problems!'); }
   }, 300);
 }

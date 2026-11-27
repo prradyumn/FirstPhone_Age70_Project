@@ -132,6 +132,16 @@ Audience is a Grade 5 student (the brief says Grade 6; designing for Grade 5 rea
 - **2D art:** made with ChatGPT; PNG originals sit in the parent `Dadis_Shoes_Assets` folder (see its `CONTEXT.md` and `manifest.csv` for the art bible). The game uses webp copies in `game/assets/`.
 - **3D blockouts (Blender 5.x, bpy):** `blender/` — scripts `a01_phone.py`, `a02_gift_props.py`, `a03_scenes.py`, `lib.py`; outputs (.blend/.glb/previews) in `blender/out/`. Not yet used in the web game.
 
+### Declutter pass 2 (branch `indie-world`) — keep these
+A 24-year-old tester "didn't know what to figure out and clicked randomly", so every screen now follows:
+- **One thing to look at, one instruction (yellow nudge, bottom-left, never under a button), one button.** Disabled buttons are hidden (`.cta.off`), and pop in when they can be pressed. Where two choices are real, the recommended one is solid and the other is `cls: 'ghost'` (Day job: START JOB vs CHANGE PHONE FIRST; Ship check: whichever matches the result; Results: COPY LOG vs play again).
+- **No repeats:** no side rail, no decorative bottom lines; the ASK›BUILD›TEST›LEARN steps (`stepper()`) and the 1–4 job dots (`taskStrip()`) live inside the top bar. Screens use `.title` + one quiet `.lead` line instead of purple restating slabs.
+- **Persona:** `personaStrip(sc, who)` (avatar + 4 needs; needs light up via `lightNeed()` when a card names them) + `hero(sc, img)` picture, instead of the big persona panel.
+- **Build screens show only that step:** Setup = STEP 1 apps → NEXT → STEP 2 size + wallpaper → DONE (no tabs). Sprint build = question bubble + phone + the ONE tool (no wallpaper; TEST AS DADI appears only after a change). Day "change phone" = only the ★ suggested tools, `More tools ▾` opens the rest; no LOOKS tab after Stage 2. Raghu build = his strip + tools; the "why this change?" panel appears only after the first change.
+- **Tutorials are "your turn", not reading:** `coach()` steps with `doIt: true` (optional `until: () => bool`) spotlight the real target, block every other tap, and move on by themselves once the player has done it. Used for: first app tap (Setup), size pick, first phone tap as Dadi (classic + world), first one-tool change, first ★ tool, first Raghu need tag. Plain look steps are "QUICK LOOK" with NEXT. `scene()` closes any open tour cleanly.
+- Idle hand pointer appears after 4 s (6 s on play screens).
+- Checks: `tools/play.js` (full run), `tools/tutorial.js` (tutorial shots + "outside click blocked"), `NOCOACH=1 node tools/shots.js …`.
+
 ## 6b. World version (branch `indie-world`)
 Goal: turn the slide-like game into a small indie game: **semi-cartoon, restricted open world, mostly the 2D art standing in a three.js diorama, uncluttered, a few wow moments; mission LOs first.** The classic game (`index.html`, branch `main`) is untouched and still builds from the same `src/`.
 

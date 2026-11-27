@@ -40,8 +40,8 @@ function currentTarget() {
 document.addEventListener('pointerdown', () => { G.idle = 0; clearPoint(); }, true);
 setInterval(() => {
   if (G.coaching || $('#modal.on') || [...document.querySelectorAll('#stage > div')].some(d => d.style.zIndex === '95')) return;
-  if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) { const t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)); if (!t) return; if (++G.idle === 8) point(t); return; }
-  if (++G.idle === 6) point(currentTarget());
+  if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) { const t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)); if (!t) return; if (++G.idle === 6) point(t); return; }
+  if (++G.idle === 4) point(currentTarget());
 }, 1000);
 
 /* "Where am I" bar (top). It only names the stage and the step. What to DO lives in one place: the yellow nudge. */
@@ -70,11 +70,14 @@ function objFor(name) {
 
 /* coach marks: first-time spotlight tours. Background blurs and dims; the target stays crisp,
    with a feathered cut-out in its own shape, a breathing glow, and a tooltip that points at it. */
+/* coach steps: { el, t, d, tap?, last? } = a look-here step with NEXT;
+   { el, t, d, doIt: true, until?: () => bool } = "YOUR TURN": the target stays live, the rest of the screen waits,
+   and the tour moves on by itself once the player has actually done it (learn by doing, not by reading) */
 function coach(key, steps, done, delay = 60) {
   if (G.seenCoach[key]) { done && done(); return; } G.seenCoach[key] = 1; G.coaching = true; clearPoint();
-  const ov = h(`<div class="coach"><div class="dim"></div><div class="glow"></div><div class="tip"><span class="arr"></span><div class="n"></div><div class="t"></div><div class="d"></div><div class="row"><span class="skip">Skip tour</span><div class="dots">${steps.map(() => '<i></i>').join('')}</div><span class="nx"></span></div></div></div>`);
+  const ov = h(`<div class="coach"><div class="dim"></div><div class="glow"></div><div class="tip"><span class="arr"></span><div class="n"></div><div class="t"></div><div class="d"></div><div class="row"><span class="skip">Skip</span><div class="dots">${steps.map(() => '<i></i>').join('')}</div><span class="nx"></span></div></div></div>`);
   const dim = ov.querySelector('.dim'), glow = ov.querySelector('.glow'), tip = ov.querySelector('.tip'), arr = ov.querySelector('.arr');
-  let i = 0, cur = null, hand = null;
+  let i = 0, cur = null, hand = null, target = null, doing = false, clicked = false, poll = null, ended = false;
   const apply = sh => { const m = holeMask(sh); dim.style.webkitMaskImage = m; dim.style.maskImage = m; placeGlow(glow, sh); };
   const placeTip = sh => {
     const tw = 500, th = tip.offsetHeight || 250, gap = 34; let side = 'right', tx = sh.x + sh.w + gap, ty = sh.y + sh.h / 2 - th / 2;
@@ -85,23 +88,35 @@ function coach(key, steps, done, delay = 60) {
     const cy = clamp(sh.y + sh.h / 2 - ty - 13, 24, th - 50), cx = clamp(sh.x + sh.w / 2 - tx - 13, 30, tw - 56);
     Object.assign(arr.style, side === 'right' ? { left: '-11px', top: cy + 'px' } : side === 'left' ? { left: (tw - 15) + 'px', top: cy + 'px' } : side === 'below' ? { left: cx + 'px', top: '-11px' } : { left: cx + 'px', top: (th - 15) + 'px' });
   };
+  /* while a "your turn" step is open, taps outside the target (and the tip) are swallowed */
+  const guard = e => {
+    if (!doing || !target) return; const t = e.target;
+    if (tip.contains(t)) return;
+    if (target.contains(t)) { if (e.type === 'click' || e.type === 'pointerup') clicked = true; return; }
+    if (t.closest && t.closest('#chrome')) return;
+    e.stopPropagation(); e.preventDefault();
+  };
+  ['pointerdown', 'pointerup', 'click'].forEach(ev => document.addEventListener(ev, guard, true));
   const show = () => {
-    const s = steps[i]; const el = typeof s.el === 'string' ? $(s.el) : s.el;
+    const s = steps[i]; const el = typeof s.el === 'function' ? s.el() : typeof s.el === 'string' ? $(s.el) : s.el;
+    target = el; doing = !!s.doIt; clicked = false; clearInterval(poll); ov.classList.toggle('doit', doing);
     const to = el && el.isConnected ? shapeOf(el) : { x: 860, y: 440, w: 200, h: 200, r: 100 };
-    tip.querySelector('.n').textContent = `QUICK TOUR · ${i + 1} OF ${steps.length}`; tip.querySelector('.t').innerHTML = s.t; tip.querySelector('.d').innerHTML = s.d;
+    tip.querySelector('.n').textContent = doing ? '👉 YOUR TURN' : `QUICK LOOK · ${i + 1} OF ${steps.length}`; tip.querySelector('.t').innerHTML = s.t; tip.querySelector('.d').innerHTML = s.d;
     tip.querySelector('.nx').textContent = i === steps.length - 1 ? (s.last || 'GOT IT') : 'NEXT →';
     $$('.dots i', tip).forEach((d, j) => d.classList.toggle('on', j === i)); SFX.ui();
     hand && hand.remove(); hand = null;
     if (cur && window.gsap) { const st = { ...cur }; gsap.to(st, { ...to, duration: .55, ease: 'power3.inOut', onUpdate: () => apply(st) }); } else apply(to);
     cur = to; placeTip(to);
-    if (s.tap) { hand = handAt(to); hand.style.zIndex = 4; ov.appendChild(hand); }
+    if (s.tap || doing) { hand = handAt(to); hand.style.zIndex = 4; ov.appendChild(hand); }
+    if (doing) poll = setInterval(() => { if (ended) return clearInterval(poll); if (s.until ? s.until() : clicked) { clearInterval(poll); doing = false; setTimeout(adv, s.after ?? 650); } }, 150);
   };
-  const end = () => { if (window.gsap) gsap.to(ov, { opacity: 0, duration: .3, onComplete: () => ov.remove() }); else ov.remove(); G.coaching = false; done && done(); };
-  const adv = () => { if (++i >= steps.length) end(); else show(); };
+  const end = (quiet) => { if (ended) return; ended = true; if (G.endCoach === end) G.endCoach = null; clearInterval(poll); doing = false; ['pointerdown', 'pointerup', 'click'].forEach(ev => document.removeEventListener(ev, guard, true)); if (window.gsap) gsap.to(ov, { opacity: 0, duration: .3, onComplete: () => ov.remove() }); else ov.remove(); G.coaching = false; if (!quiet) done && done(); };
+  const adv = () => { if (ended) return; if (++i >= steps.length) end(); else show(); };
   ov.querySelector('.nx').onclick = e => { e.stopPropagation(); adv(); };
-  ov.querySelector('.skip').onclick = e => { e.stopPropagation(); end(); };
-  dim.onclick = e => { const st = $('#stage').getBoundingClientRect(), k = st.width / 1920, x = (e.clientX - st.left) / k, y = (e.clientY - st.top) / k; if (cur && x > cur.x && x < cur.x + cur.w && y > cur.y && y < cur.y + cur.h) adv(); };
-  setTimeout(() => { $('#stage').appendChild(ov); if (window.gsap) { gsap.from(dim, { opacity: 0, duration: .4 }); gsap.from(tip, { opacity: 0, y: 20, duration: .45, ease: 'power3.out' }); } show(); }, delay);
+  ov.querySelector('.skip').onclick = e => { e.stopPropagation(); end(false); };
+  dim.onclick = e => { if (doing) return; const st = $('#stage').getBoundingClientRect(), k = st.width / 1920, x = (e.clientX - st.left) / k, y = (e.clientY - st.top) / k; if (cur && x > cur.x && x < cur.x + cur.w && y > cur.y && y < cur.y + cur.h) adv(); };
+  setTimeout(() => { if (ended) return; $('#stage').appendChild(ov); if (window.gsap) { gsap.from(dim, { opacity: 0, duration: .4 }); gsap.from(tip, { opacity: 0, y: 20, duration: .45, ease: 'power3.out' }); } show(); }, delay);
+  G.endCoach = end;
 }
 /* ---------------- problem statement ---------------- */
 function sProblem() {

@@ -19,7 +19,7 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   await W(1200); await shot('gift'); await cta("I’M READY");
   await p.locator('#scene .mcq').nth(1).click(); await cta('PIN MY GUESS'); await skipCard(); log('scene', await scene());
   await W(600); await skipCard(); await shot('setup');
-  await p.locator('#scene [data-id="games"]').click(); await W(300); await cta('DONE'); await W(1800); await skipCard();
+  await p.locator('#scene [data-id="games"]').click(); await W(300); await cta('NEXT'); await W(400); await skipCard(); await cta('DONE'); await W(1800); await skipCard();
   log('scene', await scene()); await cta('PICK UP THE PHONE'); await W(1000); await shot('bedadi_start');
   // be dadi loop until 3 cards & call
   for (let k = 0; k < 40; k++) {
@@ -44,7 +44,7 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   const acts = { 0: ['[data-act="voicebtn"]', '[data-act="rec"]', '[data-act^="send"]'], 1: ['[data-act="app:msgs"]', '[data-act="sms:pension"]'], 2: ['[data-act="answer"]'], 3: ['[data-act^="call:beta"]'] };
   for (let i = 0; i < 4; i++) {
     await W(800);
-    if (i === 0) { await cta('ADJUST PHONE'); await W(600);
+    if (i === 0) { await cta('CHANGE PHONE FIRST'); await W(600); await skipCard(); if (await p.locator('#scene .morelink').count()) { await p.locator('#scene .morelink').click({ force: true }); await W(300); }
       for (const [k, v] of [['size', 'L'], ['labels', 'hi'], ['icons', 'picture'], ['speed', 'true'], ['voice', 'true'], ['feedback', 'sound'], ['contrast', 'true'], ['hold', 'long'], ['answer', 'tap'], ['popups', 'quiet']]) { await pickChip(k, v); }
       await shot('adjust'); await cta('DONE'); await W(600); }
     await cta('START JOB'); await W(2600); if (i === 2) await W(1500);
@@ -57,7 +57,7 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   await p.locator('#scene .mcq').nth(0).click(); await p.locator('#scene .mcq').nth(2).click(); await cta('CHECK MY PHONE'); await W(800); await shot('check');
   await cta('SEND TO DADI'); await W(3800); await skipCard(); log('scene', await scene());
   await cta('BUILD FOR RAGHU'); await W(600);
-  for (const [k, v] of [['feedback', 'both'], ['alert', 'flash'], ['labels', 'en']]) { await pickChip(k, v); }
+  for (const [k, v] of [['feedback', 'both'], ['alert', 'flash'], ['labels', 'en']]) { await pickChip(k, v); await skipCard(); }
   for (let q = 0; q < 6 && await p.locator('#scene .chg.need .nd').count(); q++) { await p.locator('#scene .chg.need .nd').first().click({ force: true }); await W(150); }
   await shot('raghu_build'); await cta('TEST AS RAGHU'); await W(1500);
   for (let k = 0; k < 20; k++) { if ((await scene()) !== 'raghuTest') break; const g = await p.evaluate(() => document.querySelector('.panel .goal')?.textContent || ''); if (g.includes('Mohan will call')) break; await tap('[data-act^="call:mohan"]'); }

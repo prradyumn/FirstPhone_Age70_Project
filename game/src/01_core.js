@@ -187,7 +187,7 @@ function cta(label, onClick, opts = {}) {
   const b = h(`<div class="cta ${opts.cls || 'main'} ${opts.off ? 'off' : ''}" ${opts.style ? `style="${opts.style}"` : ''}>${SVG_CTA}<span>${esc(label)}</span></div>`);
   b.onclick = () => { if (b.classList.contains('off')) { SFX.bad(); if (opts.offMsg) toast('!', opts.offMsg); return; } SFX.ui(); onClick(); };
   b.setLabel = t => b.querySelector('span').textContent = t;
-  b.setOff = v => { const was = b.classList.contains('off'); b.classList.toggle('off', !!v); b.classList.toggle('ready', !v); if (was && !v) setTimeout(() => point(b), 300); };
+  b.setOff = v => { const was = b.classList.contains('off'); b.classList.toggle('off', !!v); b.classList.toggle('ready', !v); if (was && !v) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); SFX.ui(); setTimeout(() => point(b), 450); } };
   if (opts.ready) b.classList.add('ready');
   return b;
 }
@@ -263,7 +263,7 @@ function showInfo() {
 /* ---------- scene helpers ---------- */
 function setBG(wall) { const bg = $('#bg'); if (wall) { bg.style.backgroundImage = `url(${A(wall)})`; bg.classList.add('on'); } else bg.classList.remove('on'); }
 function scene(name, wall) {
-  S.scene = name; closeModal(); S.build = null; $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
+  S.scene = name; closeModal(); S.build = null; if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
   $$('#cfuFrame,#cfuDone').forEach(x => x.remove()); const sc = $('#scene'); sc.innerHTML = ''; sc.className = ''; setBG(wall); $$('.nudge').forEach(n => n.remove());
   requestAnimationFrame(() => Motion.sceneIn(sc)); next(null); clearPoint(); objective(objFor(name));
   return sc;
@@ -275,7 +275,7 @@ function confetti(n = 80) {
 function pinGuess() { SFX.stamp(); toast('📌', 'Guess pinned. You’ll check it after you play as Dadi.'); }
 function nudge(text, opts = {}) {
   $$('.nudge').forEach(n => n.remove());
-  if (!text) return; const n = h(`<div class="nudge">${text}</div>`);
+  if (!text) return; const n = h(`<div class="nudge flash">${text}</div>`);
   if (opts.x != null) n.style.left = opts.x + 'px'; if (opts.y != null) n.style.top = opts.y + 'px'; if (opts.w) n.style.maxWidth = opts.w + 'px';
   $('#scene').appendChild(n); const hb = $('#hintBtn'); hb.classList.remove('talk'); void hb.offsetWidth; hb.classList.add('talk');
   return n;
