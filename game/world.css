@@ -1,0 +1,68 @@
+/* World mode (indie branch): the three.js village sits behind the scaled UI stage.
+   The stage turns see-through and only its controls take taps, so taps on the ground reach the world. */
+#world{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:pointer}
+body.world #world{display:block}
+body.world #stage{background:transparent}
+body.world #bg,body.world #bgTint,body.world .decor{display:none}
+body.world #viewport,body.world #stage,body.world #scene{pointer-events:none}
+body.world #scene > *,body.world #stage > *:not(#scene):not(#chrome):not(#bg):not(#bgTint):not(.decor){pointer-events:auto}
+body.world .toast,body.world .w-vig,body.world .w-line,body.world .w-ping,body.world .w-flash,body.world .w-title,body.world .w-anchor,body.world .w-react{pointer-events:none}
+body.world #bottomLines{display:none}
+
+/* loading + skip */
+.w-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(91,46,133,.92);color:#fff;border:4px solid #fff;border-radius:24px;padding:18px 34px;font-weight:700;font-size:32px}
+.w-skip{position:absolute;right:130px;top:118px;background:rgba(255,255,255,.92);border:3px solid var(--purple);border-radius:16px;padding:8px 18px;font-weight:700;font-size:22px;color:var(--purple);z-index:45}
+.w-skip:hover{background:var(--yellow)}
+
+/* big cartoon titles over the world */
+.w-title{position:absolute;left:0;right:0;top:250px;text-align:center}
+.w-title.low{top:150px}
+.w-title .big{display:inline-block;font-weight:700;font-size:112px;line-height:1.05;color:#fff;letter-spacing:1px;
+  text-shadow:0 6px 0 var(--purple),5px 0 0 var(--purple),-5px 0 0 var(--purple),0 -5px 0 var(--purple),4px 4px 0 var(--purple),-4px 4px 0 var(--purple),4px -4px 0 var(--purple),-4px -4px 0 var(--purple),0 18px 30px rgba(40,15,60,.35)}
+.w-title .sub{display:table;margin:18px auto 0;background:var(--yellow);border:4px solid #fff;border-radius:20px;padding:10px 26px;font-weight:700;font-size:32px;color:var(--purple);box-shadow:0 10px 24px rgba(40,15,60,.25)}
+
+/* who you are + her four needs (lights up as cards are found) */
+.w-persona{position:absolute;left:26px;top:136px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.9);border:4px solid var(--purple);border-radius:26px;padding:8px 14px 8px 8px;box-shadow:0 8px 20px rgba(40,15,60,.18);z-index:30}
+.w-persona .av{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--lcyan);border:4px solid var(--teal)}
+.w-persona .nm{font-weight:700;font-size:24px;line-height:1.05;margin-right:6px;white-space:nowrap}
+.w-persona .nm small{display:block;font-size:15px;color:var(--teal);letter-spacing:.5px}
+.w-persona .need{display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;padding:6px 4px 5px;border-radius:16px;background:var(--mist);border:3px solid transparent;transition:background .3s,border-color .3s,opacity .3s}
+.w-persona .need img{height:44px;filter:grayscale(.2)}
+.w-persona .need span{font-weight:700;font-size:15px;letter-spacing:.3px}
+.w-persona .need.lit{background:var(--yellow);border-color:#fff;box-shadow:0 0 0 3px var(--yellow)}
+.w-persona .need.ping{animation:needPing .9s cubic-bezier(.2,1.4,.4,1)}
+.w-persona.empty .need:not(.known){display:none}
+.w-persona .need.known{animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes needPing{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(1)}}
+
+/* "how Dadi is different" callout, pinned to a thing in the world */
+.w-callout{position:absolute;width:660px;background:#fff;border:5px solid var(--purple);border-radius:32px;padding:22px 28px 26px;box-shadow:0 18px 40px rgba(40,15,60,.3);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1);z-index:30}
+.w-callout.in{opacity:1;transform:none}
+.w-callout .hd{display:flex;justify-content:space-between;font-weight:700;font-size:19px;letter-spacing:1px;color:var(--teal);margin-bottom:12px}
+.w-callout .hd .n{color:var(--purple);background:var(--lav);border-radius:10px;padding:2px 10px}
+.w-callout .row{display:flex;gap:20px;align-items:flex-start}
+.w-callout .ic{width:110px;height:110px;flex:none;object-fit:contain;background:var(--aqua);border-radius:24px;padding:8px}
+.w-callout .k{display:inline-block;background:var(--cyan);border-radius:12px;padding:4px 14px;font-weight:700;font-size:30px;margin-bottom:8px}
+.w-callout .t{font-family:Inter,sans-serif;font-weight:600;font-size:29px;line-height:1.3;color:var(--dgray)}
+.w-callout .t b{color:var(--purple)}
+.w-callout .pic{display:none;position:absolute;right:-30px;top:-150px;height:170px;filter:drop-shadow(0 8px 12px rgba(40,15,60,.3))}
+.w-ping{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:7px solid var(--yellow);box-shadow:0 0 0 4px #fff,0 0 30px rgba(254,231,20,.9);opacity:0;z-index:29}
+.w-ping.in{opacity:1;animation:wPing 1.2s ease-in-out infinite}
+@keyframes wPing{50%{transform:scale(1.18)}}
+.w-line{position:absolute;inset:0;width:1920px;height:1080px;opacity:0;transition:opacity .3s;z-index:28;filter:drop-shadow(0 2px 3px rgba(40,15,60,.5))}
+.w-line.in{opacity:1}
+.w-anchor{position:absolute;width:140px;height:120px}
+
+/* playing as Dadi */
+.w-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 48% 52%,rgba(20,8,30,0) 40%,rgba(20,8,30,.35) 100%)}
+.panel.w-glass{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.w-react{position:absolute;width:130px;height:130px;z-index:35;animation:popIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.w-react img{width:130px;height:130px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--lcyan);border:5px solid #fff;box-shadow:0 8px 18px rgba(40,15,60,.3)}
+.w-react b{position:absolute;right:-8px;top:-8px;width:52px;height:52px;border-radius:50%;background:var(--yellow);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--purple)}
+.w-flash{position:absolute;inset:0;background:#fff;animation:wFlash .7s ease-out forwards;z-index:46}
+.w-flash.sun{background:radial-gradient(circle at 62% 14%,rgba(255,250,215,.95),rgba(255,230,150,.5) 35%,rgba(255,220,140,0) 70%)}
+@keyframes wFlash{from{opacity:1}to{opacity:0}}
+
+/* cartoon iris wipe between the world and the next screen */
+.w-iris{position:absolute;inset:0;z-index:97;pointer-events:none;background:#2a1440;--r:1400px;--x:960px;--y:540px;
+  -webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 2px));mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 2px))}

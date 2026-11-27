@@ -132,6 +132,17 @@ Audience is a Grade 5 student (the brief says Grade 6; designing for Grade 5 rea
 - **2D art:** made with ChatGPT; PNG originals sit in the parent `Dadis_Shoes_Assets` folder (see its `CONTEXT.md` and `manifest.csv` for the art bible). The game uses webp copies in `game/assets/`.
 - **3D blockouts (Blender 5.x, bpy):** `blender/` — scripts `a01_phone.py`, `a02_gift_props.py`, `a03_scenes.py`, `lib.py`; outputs (.blend/.glb/previews) in `blender/out/`. Not yet used in the web game.
 
+## 6b. World version (branch `indie-world`)
+Goal: turn the slide-like game into a small indie game: **semi-cartoon, restricted open world, mostly the 2D art standing in a three.js diorama, uncluttered, a few wow moments; mission LOs first.** The classic game (`index.html`, branch `main`) is untouched and still builds from the same `src/`.
+
+- **Entry:** `game/world.html` (needs http, ES modules). `?at=3` jumps straight to the world stage.
+- **How it plugs in:** `build.sh` also writes `world-core.js` (all classic src minus `06_boot`). `world/main.js` boots, and swaps in world versions of stages (`window.sBeDadiIntro = …`). Stages without a world version run as the classic screens, so the game is always complete. No WebGL → everything stays classic.
+- **Files:** `world/engine.js` (renderer, toon look + ink outlines, sky/sun/clouds, `Cutout` paper characters from the CHR art, tap-to-walk with walk area + colliders, quest `hotspot()` with a glowing footstep trail, camera `shot()`/`fly()` curves/`follow()`, `punch`/`shake`/`whoosh` juice, camera kept out of `W.solids`), `world/courtyard.js` (Dadi's courtyard level + Blender props from `world/models/*.glb`), `world/stage3.js` (Stage 3 flow), `world.css`.
+- **Stage 3 in the world:** fly-in through the gate → "Now YOU are Dadi" → her 4 needs pinned on real things (glasses on the shelf, her hands, Hindi calendar, the sun) → walk to the Diwali gift on the cot → it opens, phone rises → classic phone sim as Dadi in her courtyard (cards light up her needs) → cards rise as sky lanterns → iris wipe → classic `sUnlock`.
+- **UI rules in the world:** one glowing quest marker + footstep trail + the yellow nudge = the only "what to do"; persona strip (Dadi + 4 needs) top-left; no extra panels while walking.
+- **Test:** serve `game/` (e.g. `python3 -m http.server 8778`), then `PORT=8778 node tools/world.js` → screenshots `shots/world_*.png`, prints `ERRORS []`.
+- **Next stages to convert:** 1 The Gift (your city room), 2 Setup (workbench), 4 Fix It (workbench ↔ village trips), 5 Dadi's Day (4 jobs at 4 places, morning→evening light), 7 Raghu Kaka (pasture), 8 Phone ships (your phone rings). Art gap: characters are single ~500 px poses; higher-res cut-outs would help close-ups.
+
 ## 7. Ideas / open items
 - Optional: swap 2D wallpapers in play screens for renders of the 3D courtyard/pasture.
 - Voice-over clips are done (ElevenLabs). Re-run `tools/vo/generate_vo.js` for any line you change.
