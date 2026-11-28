@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route('**/gsap.min.js', r => r.fulfill({ path: path.join(__dirname, 'node_modules/gsap/dist/gsap.min.js'), contentType: 'application/javascript' }));
   await p.route('**fonts.googleapis.com/**', r => r.abort());

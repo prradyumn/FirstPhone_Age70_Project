@@ -321,8 +321,12 @@ input.txt:focus{border-style:solid;border-color:var(--teal)}
 @keyframes obFlash{50%{background:var(--yellow)}}
 #pinnedGuess{left:300px!important;top:76px!important;font-size:14px!important;padding:3px 12px!important}
 .pointer{position:absolute;z-index:92;pointer-events:none;width:78px;height:78px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
-.glow{position:absolute;z-index:91;pointer-events:none;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 10px rgba(34,211,238,.28),0 0 48px 6px rgba(34,211,238,.55);animation:glowB 1.6s ease-in-out infinite}
-@keyframes glowB{50%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 16px rgba(34,211,238,.14),0 0 64px 14px rgba(34,211,238,.7)}}
+/* highlight = soft light, never a drawn outline. In a tour it is a warm halo in the dark;
+   on its own (idle hint) it is a gentle cyan bloom that breathes */
+.glow{position:absolute;z-index:91;pointer-events:none;box-shadow:0 0 38px 10px rgba(34,211,238,.34),0 0 90px 30px rgba(34,211,238,.16);animation:glowB 2.2s ease-in-out infinite}
+@keyframes glowB{50%{box-shadow:0 0 50px 16px rgba(34,211,238,.46),0 0 120px 44px rgba(34,211,238,.2)}}
+.coach .glow{box-shadow:0 0 46px 14px rgba(255,244,200,.22),0 0 120px 40px rgba(255,236,170,.10);animation:glowC 2.4s ease-in-out infinite}
+@keyframes glowC{50%{box-shadow:0 0 60px 20px rgba(255,244,200,.32),0 0 150px 56px rgba(255,236,170,.14)}}
 .coach{position:absolute;inset:0;z-index:96;cursor:default}
 .coach .dim{position:absolute;inset:0;background:rgba(24,10,46,.58);-webkit-backdrop-filter:blur(7px) saturate(.8);backdrop-filter:blur(7px) saturate(.8);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .coach .glow{z-index:2}
@@ -490,3 +494,6 @@ input.txt:focus{border-style:solid;border-color:var(--teal)}
 /* hint bubble: stays left of the buttons; long hints grow upward, never under a button */
 .nudge{top:auto;bottom:26px;max-width:525px}
 .nudge:before{top:auto;bottom:26px}
+/* the "one tool" row: a soft breathing glow instead of a hard cyan ring */
+.tk-row.hl,.tk-row.big.hl{border-color:rgba(34,211,238,.55);box-shadow:0 0 26px 4px rgba(34,211,238,.28);animation:hlSoft 2.2s ease-in-out infinite}
+@keyframes hlSoft{50%{box-shadow:0 0 38px 10px rgba(34,211,238,.4)}}

@@ -34,8 +34,9 @@ body.world #bottomLines{display:none}
 .w-callout .t{font-family:Inter,sans-serif;font-weight:600;font-size:29px;line-height:1.3;color:var(--dgray)}
 .w-callout .t b{color:var(--purple)}
 .w-callout .pic{display:none;position:absolute;right:-30px;top:-150px;height:170px;filter:drop-shadow(0 8px 12px rgba(40,15,60,.3))}
-.w-ping{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:7px solid var(--yellow);box-shadow:0 0 0 4px #fff,0 0 30px rgba(254,231,20,.9);opacity:0;z-index:29}
-.w-ping.in{opacity:1;animation:wPing 1.2s ease-in-out infinite}
+/* a soft pool of light on the thing being shown (no drawn ring) */
+.w-ping{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,rgba(255,252,225,.62) 0,rgba(255,240,170,.34) 32%,rgba(255,230,140,.12) 55%,rgba(255,230,140,0) 72%);mix-blend-mode:screen;opacity:0;transition:opacity .4s;z-index:29}
+.w-ping.in{opacity:1;animation:wPing 2.2s ease-in-out infinite}
 @keyframes wPing{50%{transform:scale(1.18)}}
 .w-line{position:absolute;inset:0;width:1920px;height:1080px;opacity:0;transition:opacity .3s;z-index:28;filter:drop-shadow(0 2px 3px rgba(40,15,60,.5))}
 .w-line.in{opacity:1}

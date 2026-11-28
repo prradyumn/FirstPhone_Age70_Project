@@ -140,6 +140,7 @@ A 24-year-old tester "didn't know what to figure out and clicked randomly", so e
 - **Build screens show only that step:** Setup = STEP 1 apps → NEXT → STEP 2 size + wallpaper → DONE (no tabs). Sprint build = question bubble + phone + the ONE tool (no wallpaper; TEST AS DADI appears only after a change). Day "change phone" = only the ★ suggested tools, `More tools ▾` opens the rest; no LOOKS tab after Stage 2. Raghu build = his strip + tools; the "why this change?" panel appears only after the first change.
 - **Tutorials are "your turn", not reading:** `coach()` steps with `doIt: true` (optional `until: () => bool`) spotlight the real target, block every other tap, and move on by themselves once the player has done it. Used for: first app tap (Setup), size pick, first phone tap as Dadi (classic + world), first one-tool change, first ★ tool, first Raghu need tag. Plain look steps are "QUICK LOOK" with NEXT. `scene()` closes any open tour cleanly.
 - Idle hand pointer appears after 4 s (6 s on play screens).
+- **Highlights are light, never outlines.** Tour spotlight = a heavily feathered cut-out (`holeMask`, feather grows with target size) + a dark that falls off with distance (`dimFalloff`) + a faint warm halo; idle hint = a soft cyan bloom; the one-tool row = soft glow; in the world, a pool of light (`.w-ping`, ground `GLOWDISK`) instead of rings.
 - Checks: `tools/play.js` (full run), `tools/tutorial.js` (tutorial shots + "outside click blocked"), `NOCOACH=1 node tools/shots.js …`.
 
 ## 6b. World version (branch `indie-world`)

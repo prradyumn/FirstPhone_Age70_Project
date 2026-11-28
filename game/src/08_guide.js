@@ -14,9 +14,18 @@ function shapeOf(el, pad = 12) {
   return { x: b.x - pad, y: b.y - pad, w: b.w + pad * 2, h: b.h + pad * 2, r: Math.max(r, 16) };
 }
 function rrPath({ x, y, w, h, r }) { return `M${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x + r}A${r},${r} 0 0 1 ${x},${y + h - r}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}Z`; }
+/* a natural spotlight: the cut-out is grown and then feathered a lot (more for bigger targets), so the dark
+   fades into the light instead of stopping at an edge. The target itself always stays fully lit. */
 function holeMask(sh) {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'><defs><filter id='f' x='-5%' y='-5%' width='110%' height='110%'><feGaussianBlur stdDeviation='9'/></filter></defs><path fill='white' fill-rule='evenodd' filter='url(#f)' d='M-80,-80H2000V1160H-80Z ${rrPath(sh)}'/></svg>`;
+  const f = Math.max(16, Math.min(38, Math.min(sh.w, sh.h) * .16)), e = f * 1.5;
+  const s = { x: sh.x - e, y: sh.y - e, w: sh.w + e * 2, h: sh.h + e * 2 }; s.r = Math.min(sh.r + e, s.h / 2, s.w / 2);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'><defs><filter id='f' x='-10%' y='-10%' width='120%' height='120%'><feGaussianBlur stdDeviation='${f.toFixed(1)}'/></filter></defs><path fill='white' fill-rule='evenodd' filter='url(#f)' d='M-160,-160H2080V1240H-160Z ${rrPath(s)}'/></svg>`;
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
+/* the dark is lighter near the target and deeper far away, like light falling off from a lamp */
+function dimFalloff(sh) {
+  const cx = sh.x + sh.w / 2, cy = sh.y + sh.h / 2, R = Math.max(sh.w, sh.h) / 2 + 90;
+  return `radial-gradient(circle at ${cx.toFixed(0)}px ${cy.toFixed(0)}px, rgba(24,10,46,.30) ${R.toFixed(0)}px, rgba(24,10,46,.58) ${(R * 2).toFixed(0)}px, rgba(24,10,46,.76) ${(R * 3.4).toFixed(0)}px)`;
 }
 function placeGlow(g, sh) { Object.assign(g.style, { left: sh.x + 'px', top: sh.y + 'px', width: sh.w + 'px', height: sh.h + 'px', borderRadius: sh.r + 'px' }); }
 function clearPoint() { G.ptr && G.ptr.remove(); G.ring && G.ring.remove(); G.ptr = G.ring = null; }
@@ -78,7 +87,7 @@ function coach(key, steps, done, delay = 60) {
   const ov = h(`<div class="coach"><div class="dim"></div><div class="glow"></div><div class="tip"><span class="arr"></span><div class="n"></div><div class="t"></div><div class="d"></div><div class="row"><span class="skip">Skip</span><div class="dots">${steps.map(() => '<i></i>').join('')}</div><span class="nx"></span></div></div></div>`);
   const dim = ov.querySelector('.dim'), glow = ov.querySelector('.glow'), tip = ov.querySelector('.tip'), arr = ov.querySelector('.arr');
   let i = 0, cur = null, hand = null, target = null, doing = false, clicked = false, poll = null, ended = false;
-  const apply = sh => { const m = holeMask(sh); dim.style.webkitMaskImage = m; dim.style.maskImage = m; placeGlow(glow, sh); };
+  const apply = sh => { const m = holeMask(sh); dim.style.webkitMaskImage = m; dim.style.maskImage = m; dim.style.background = dimFalloff(sh); placeGlow(glow, sh); };
   const placeTip = sh => {
     const tw = 500, th = tip.offsetHeight || 250, gap = 34; let side = 'right', tx = sh.x + sh.w + gap, ty = sh.y + sh.h / 2 - th / 2;
     if (tx + tw > 1890) { side = 'left'; tx = sh.x - gap - tw; }

@@ -165,11 +165,14 @@ function trailTick(dt, t) {
   }
   trail.instanceMatrix.needsUpdate = true;
 }
+let GLOWDISK;
 export function hotspot({ pos, r = .9, stand, onTap, height = 1.9 }) {
+  GLOWDISK ||= radialTex(['rgba(255,240,90,.85)', 0, 'rgba(255,236,80,.55)', .3, 'rgba(255,232,70,.18)', .6, 'rgba(255,232,70,0)', 1], 128);
   const g = new THREE.Group(); g.position.copy(pos); W.scene.add(g);
   const hit = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 2.4, 10), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = .9; g.add(hit);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(r * .78, r, 40), new THREE.MeshBasicMaterial({ color: 0xFEE714, transparent: true, opacity: .9, depthWrite: false }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = .03 - pos.y; g.add(ring);
+  /* a soft pool of warm light on the ground (not a drawn ring) */
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.8, r * 2.8), new THREE.MeshBasicMaterial({ map: GLOWDISK, transparent: true, opacity: .9, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .03 - pos.y; ring.renderOrder = 4; g.add(ring);
   const pin = new THREE.Sprite(new THREE.SpriteMaterial({ map: PIN, depthTest: false, transparent: true })); pin.scale.set(.5, .62, 1); pin.renderOrder = 20; g.add(pin);
   const h = { group: g, hit, ring, pin, onTap, stand: stand || pos.clone().setY(0), enabled: false, height };
   h.setActive = on => { h.enabled = on; g.visible = on; }; h.setActive(false);
