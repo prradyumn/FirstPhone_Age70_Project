@@ -77,4 +77,4 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   console.log('POINTS', await p.evaluate(() => window.__G.S.points));
   console.log('ERRORS', JSON.stringify(errs));
   await b.close();
-})().catch(e => { console.error('FAIL', e.message); process.exit(1); });
+})().catch(e => { console.error('FAIL', e.message.split('\n').slice(0, 14).join(' | ')); process.exit(1); });

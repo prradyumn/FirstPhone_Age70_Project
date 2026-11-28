@@ -41,6 +41,15 @@ const NEEDS = [
   { k: 'LANGUAGE', ic: 'ICN-CX_03_language', t: 'She reads <b>Hindi</b>. English words look like squiggles to her.', at: () => SPOTS.calendar },
   { k: 'PLACE', ic: 'ICN-CX_04_place', t: 'She is outside in <b>strong sun</b> all day. A shiny screen is hard to see.', at: () => W.camera.position.clone().addScaledVector(SUN_DIR, 60) },
 ];
+/* big painted letters on the ground (seen in the fly-in) */
+function floorTitle(big, small) {
+  const tex = canvasTex(1024, 360, (x, w, hh) => {
+    x.font = '700 64px Chakra Petch, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(91,46,133,.85)'; x.fillText(small, w / 2, 70);
+    x.font = '700 210px Chakra Petch, sans-serif'; x.lineJoin = 'round'; x.lineWidth = 22; x.strokeStyle = 'rgba(91,46,133,.9)'; x.strokeText(big, w / 2, 285); x.fillStyle = '#FEE714'; x.fillText(big, w / 2, 285);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 2.95), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(0, .03, 2.6); m.renderOrder = 3; W.scene.add(m); return m;
+}
 /* the persona strip and lightNeed() are the shared ones from the classic code (04_stages_a.js), so every screen matches */
 function skipBtn(sc, fn) { const b = h(`<button class="w-skip" type="button">SKIP ▸</button>`); b.onclick = () => { SFX.ui(); fn(); }; sc.appendChild(b); return b; }
 
@@ -60,6 +69,8 @@ export async function wBeDadiIntro(classic) {
   const title = h(`<div class="w-title"><div class="big">Now YOU are Dadi</div><div class="sub">Her eyes · her hands · her language · her sunny courtyard</div></div>`); sc.appendChild(title);
   if (window.gsap) gsap.from(title.children, { y: 40, opacity: 0, duration: .9, stagger: .25, delay: .4, ease: 'back.out(1.6)' });
   whoosh(.05, 1.4);
+  /* the stage name painted on the courtyard floor, seen from the sky (3D text on the floor, @justdodani) */
+  const floor = floorTitle('BE DADI', 'STAGE 3 OF 8');
   setTimeout(() => { if (!skipped && window.gsap) gsap.to(title, { opacity: 0, y: -40, duration: .5 }); whoosh(.06, .7); }, 3300);
   setTimeout(() => { if (skipped) return; D.mesh.visible = true; D.popUp(); SFX.card(); }, 4300);
   await fly([V(0, 36, 84), V(-3, 15, 42), V(0, 3.6, 16), V(0, 2.3, 6.8), V(2.6, 2.1, .9), V(2.2, 2.0, .2)],
@@ -69,6 +80,7 @@ export async function wBeDadiIntro(classic) {
   tour();
   async function tour() {
     if (tour.ran) return; tour.ran = true; skip.remove(); D.mesh.visible = true; if (D.pop < .2) D.pop = 1;
+    if (window.gsap) gsap.to(floor.material, { opacity: 0, duration: 1.2, onComplete: () => W.scene.remove(floor) }); else W.scene.remove(floor);
     if (window.gsap) gsap.to(title, { opacity: 0, y: -30, duration: .4, onComplete: () => title.remove() }); else title.remove();
     needsTour(sc);
   }
@@ -196,7 +208,7 @@ export async function wPlay(retry) {
   let seen = S.cards.length;
   const chk = setInterval(() => {
     if (!go.isConnected) return clearInterval(chk);
-    while (seen < S.cards.length) { const c = CARDS[S.cards[seen++]]; if (c) { react(); punch(2); shake(.04); if (c.ctx === 'PLACE') sunFlare(); } }
+    while (seen < S.cards.length) { const c = CARDS[S.cards[seen++]]; if (c) { punch(2); shake(.04); /* the freeze-frame card moment itself comes from playArena (Motion.cardMoment) */ if (c.ctx === 'PLACE') sunFlare(); } }
     if (S.cards.length >= 3 && go.classList.contains('off')) { go.setOff(false); toast('✔', 'You found 3 problems!'); }
   }, 300);
 }

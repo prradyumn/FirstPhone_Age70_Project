@@ -106,7 +106,7 @@ function sSetup() {
     { el: () => $('#scene .trayg'), t: 'Tap an app', d: 'Take an app away, or add one. Make it like <b>your</b> phone.', doIt: true, until: () => cfg.apps.join() !== apps0 },
     { el: () => $('#scene .phone'), t: 'Your phone changes', d: 'The phone shows what you picked. You have <b>60 seconds</b>.', last: 'START THE CLOCK' },
   ], () => { if (S.build) S.build.paused = false; });
-  const done = () => { if (G.coaching) return; const b = stopBuild(); S.ev.setup = { apps: cfg.apps.slice(), size: cfg.size, wall: cfg.wall, secs: b.secs }; if (b.inside) addPoints(20, 'Built inside the 60-second clock'); SFX.stamp(); sc.appendChild(h(`<div style="position:absolute;left:790px;top:420px;transform:rotate(-12deg);border:8px solid var(--orange);color:var(--orange);font-weight:700;font-size:64px;padding:6px 26px;border-radius:18px;background:rgba(255,255,255,.85);z-index:30" id="stampEl">PROTOTYPE 1</div>`)); Motion.stamp($('#stampEl')); setTimeout(() => sBeDadiIntro(), 1400); };
+  const done = () => { if (G.coaching) return; const b = stopBuild(); S.ev.setup = { apps: cfg.apps.slice(), size: cfg.size, wall: cfg.wall, secs: b.secs }; if (b.inside) addPoints(20, 'Built inside the 60-second clock'); SFX.stamp(); sc.appendChild(h(`<div style="position:absolute;left:790px;top:420px;transform:rotate(-12deg);border:8px solid var(--orange);color:var(--orange);font-weight:700;font-size:64px;padding:6px 26px;border-radius:18px;background:rgba(255,255,255,.85);z-index:30" id="stampEl">PROTOTYPE 1</div>`)); Motion.stamp($('#stampEl')); setTimeout(() => Motion.shrinkOut(() => sBeDadiIntro(), 'Prototype 1 saved to your design log'), 1300); };
   sc.appendChild(go); startBuild(60, done);
 }
 /* ---------------- STAGE 3 ---------------- */
@@ -158,14 +158,14 @@ function playArena(sc, { kind, target, glare = true, onDone, oneHand = false, wa
   refresh();
   const phone = Phone(sc, {
     cfg, mode, x: 790, y: 150, interactive: true, glare, oneHand, lpPity, task: { kind, target }, speedTo, youName: S.name, youImg: 'CHR-A_03_student',
-    onCard: id => { if (mode === 'dadi') { window.__lastPhone = phone; if (awardCard(id, refresh) && CARDS[id]) lightNeed(CARDS[id].ctx); if (minCards) nudge(S.cards.length >= minCards ? '✔ <b>' + S.cards.length + ' cards!</b> Press <b>START FIXING</b>, or keep playing.' : `Card ${S.cards.length} of ${minCards}! Keep trying to call.`); } },
+    onCard: id => { if (mode === 'dadi') { window.__lastPhone = phone; if (awardCard(id, refresh) && CARDS[id]) { lightNeed(CARDS[id].ctx); Motion.cardMoment(id); if (id === 'glare') Motion.sunWash(phone.el); } if (minCards) nudge(S.cards.length >= minCards ? '✔ <b>' + S.cards.length + ' cards!</b> Press <b>START FIXING</b>, or keep playing.' : `Card ${S.cards.length} of ${minCards}! Keep trying to call.`); } },
     onPatience: v => { right.querySelector('.pv').textContent = Math.round(v); const fl = right.querySelector('.fl'); fl.style.width = v + '%'; fl.classList.toggle('low', v < 40); },
     onVoice: k => { if (mode === 'raghu') { const map = { script: 'script', rnames: 'rnames', names: 'rnames', missed: 'missed', swipe: 'swipe', tap: 'tap' }; if (map[k]) say('raghu', RLINES[map[k]], { x: 110, y: 740, w: 600, near: true }); } else { const map = { voiceok: 'voiceok', missedD: 'missedD', updatefail: 'updatefail', popup: 'popup', popupok: 'popupok' }; dadiVoiceFor(map[k] || k); } },
     onDone: (ok, m, why) => onDone(ok, m, why, phone),
     onPension,
   });
   phone.el.style.left = '790px'; phone.el.style.top = '112px';
-  Motion.phoneIn(phone.el);
+  Motion.phoneIn(phone.el); Motion.pov(mode === 'raghu' ? '👂 THROUGH RAGHU KAKA’S EYES' : '👓 THROUGH DADI’S EYES');
   /* step-by-step "how to do it" under YOUR JOB; ticks itself off as the phone screen changes */
   const steps = phoneSteps(kind, target, cfg);
   const sl = h(`<div class="psteps">${steps.map((s, i) => `<div class="ps"><b>${i + 1}</b><span>${s.t}</span></div>`).join('')}</div>`);
@@ -219,7 +219,7 @@ function sUnlock() {
   const extra = S.cards.length - (hit ? 1 : 0); S.ev.guessMatched = !!hit;
   sc.appendChild(h(`<div style="position:absolute;left:220px;top:760px;width:1480px;display:flex;gap:18px;align-items:center;background:var(--yellow);border:4px solid #fff;border-radius:24px;padding:18px 26px;font-weight:600;font-size:28px"><span style="font-size:36px">📌</span><span><b>Your guess:</b> ${esc(S.guess === 'D' ? (S.guessText || 'Something else') : GUESSES[S.guess] || '—')}. ${hit ? `Dadi had this problem, plus ${extra} more!` : `Dadi hit ${S.cards.length} other problems first.`}</span></div>`));
   Motion.rows($$('.dcard', wrap), .3); nudge('These cards are your clues. Press <b>START FIXING</b>.');
-  sc.appendChild(cta('START FIXING', () => { S.guessRevealed = true; S.sprintLoop = 1; sAsk(); }, { ready: true }));
+  sc.appendChild(cta('START FIXING', () => { S.guessRevealed = true; S.sprintLoop = 1; Motion.shrinkOut(sAsk, 'Your cards are saved to your design log'); }, { ready: true }));
 }
 /* ---------------- STAGE 4: sprint ---------------- */
 function sAsk() {
@@ -278,21 +278,32 @@ function sTest() {
 function sLog(m) {
   const sc = scene('log'); stepper(sc, 3, S.sprintLoop); const q = S.curQ; const prev = S.lastMetrics || S.baseline || { fails: 0, time: 0, success: false, wrong: 0, menus: 0, patience: 0 };
   HINTS.log = 'Look at before → after. Did your ONE change help Dadi?';
-  sc.appendChild(h(`<div class="title" style="top:170px;font-size:46px">${q.q}</div>`));
+  sc.appendChild(h(`<div class="title" style="top:112px;font-size:44px">${q.q}</div>`));
+  /* before / after match cut (Will Vail, @alexeidelacuesta): the same phone as Dadi sees it, split by a seam you can drag */
+  const chText = (S.curBuild && S.curBuild.changes && S.curBuild.changes.length) ? S.curBuild.changes.map(c => c.text).join(' · ') : 'nothing';
+  const cmp = h(`<div class="cmp" style="left:110px;top:200px"><div class="half before"></div><div class="half after"></div><div class="seam"><i>⇆</i></div><span class="lb l">BEFORE</span><span class="lb r">AFTER</span></div>`);
+  sc.appendChild(cmp); sc.appendChild(h(`<div class="cmpnote" style="left:110px;top:716px;width:320px">You changed: <b>${esc(chText)}</b></div>`));
+  Phone(cmp.querySelector('.before'), { cfg: S.preBuild || S.cfg, mode: 'dadi', x: 0, y: 0, glare: true, youName: S.name });
+  Phone(cmp.querySelector('.after'), { cfg: S.cfg, mode: 'dadi', x: 0, y: 0, glare: true, youName: S.name });
+  const setSeam = p => { p = clamp(p, 0, 100); cmp.querySelector('.after').style.clipPath = `inset(0 0 0 ${p}%)`; cmp.querySelector('.seam').style.left = p + '%'; };
+  setSeam(100);
+  if (window.gsap && Motion.ok()) { const o = { p: 100 }; gsap.to(o, { p: 50, duration: 1.1, delay: .5, ease: 'power3.inOut', onStart: () => SFX.whoosh(.04, .6), onUpdate: () => setSeam(o.p), onComplete: () => { const f = h('<div class="cflashs"></div>'); cmp.appendChild(f); setTimeout(() => f.remove(), 300); SFX.hit(); } }); } else setSeam(50);
+  let drag = false; cmp.addEventListener('pointerdown', e => { drag = true; cmp.setPointerCapture(e.pointerId); }); cmp.addEventListener('pointerup', () => drag = false);
+  cmp.addEventListener('pointermove', e => { if (!drag) return; const r = cmp.getBoundingClientRect(); setSeam((e.clientX - r.left) / r.width * 100); });
   const fmtT = x => x.success ? Math.round(x.time) + ' s' : 'gave up';
   const mets = [['MISSED TAPS', prev.fails, m.fails, m.fails < prev.fails ? 1 : m.fails > prev.fails ? -1 : 0], ['TIME TO CALL', fmtT(prev), fmtT(m), (m.success && !prev.success) || (m.success && prev.success && m.time < prev.time) ? 1 : (!m.success && prev.success) ? -1 : 0], ['PATIENCE LEFT', Math.round(prev.patience ?? 0), Math.round(m.patience ?? 0), (m.patience ?? 0) > (prev.patience ?? 0) ? 1 : (m.patience ?? 0) < (prev.patience ?? 0) ? -1 : 0]];
-  mets.forEach((x, i) => sc.appendChild(h(`<div class="metric ${x[3] < 0 ? 'bad' : x[3] === 0 ? 'same' : ''}" style="position:absolute;left:${220 + i * 500}px;top:260px;width:470px"><div class="k">${x[0]} <span class="arw">${x[3] > 0 ? '▲ better' : x[3] < 0 ? '▼ worse' : '= same'}</span></div><div class="v">${x[1]} → ${x[2]}</div></div>`)));
-  sc.appendChild(h(`<div style="position:absolute;left:220px;top:410px;font-weight:700;font-size:30px">Did your change help Dadi?</div>`));
+  mets.forEach((x, i) => sc.appendChild(h(`<div class="metric ${x[3] < 0 ? 'bad' : x[3] === 0 ? 'same' : ''}" style="position:absolute;left:${490 + i * 450}px;top:210px;width:425px"><div class="k">${x[0]} <span class="arw">${x[3] > 0 ? '▲ better' : x[3] < 0 ? '▼ worse' : '= same'}</span></div><div class="v">${x[1]} → ${x[2]}</div></div>`)));
+  sc.appendChild(h(`<div style="position:absolute;left:490px;top:360px;font-weight:700;font-size:30px">Did your change help Dadi?</div>`));
   const ans = [['A', 'Yes! Keep it'], ['B', 'No. Undo it'], ['C', 'A bit. Keep it, she needs more']]; let pick = null;
   const go = cta(S.sprintLoop < 3 ? 'NEXT ROUND' : 'DADI’S DAY', () => {
     if (pick === 'B') { S.cfg = S.preBuild; }
     S.ev.sprint.push({ loop: S.sprintLoop, question: q.q, questionId: q.id, changes: S.curBuild.changes.map(c => c.text), buildSecs: S.curBuild.secs, insideClock: S.curBuild.inside, before: { fails: prev.fails, success: prev.success, time: Math.round(prev.time || 0) }, after: { fails: m.fails, success: m.success, time: Math.round(m.time || 0) }, learned: { A: 'keep', B: 'undo', C: 'partly' }[pick] });
     S.answeredQ.push(q.id); S.lastMetrics = m;
-    if (S.sprintLoop < 3) { S.sprintLoop++; sAsk(); } else sDayIntro();
+    if (S.sprintLoop < 3) { S.sprintLoop++; sAsk(); } else Motion.shrinkOut(sDayIntro, '3 rounds saved to your design log');
   }, { off: true, offMsg: 'Pick an answer first' });
-  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${220 + (i % 2) * 752}px;top:${470 + Math.floor(i / 2) * 150}px;width:728px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${490 + (i % 2) * 675}px;top:${420 + Math.floor(i / 2) * 150}px;width:650px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; SFX.ui(); go.setOff(false); }; sc.appendChild(b); });
   Motion.rows($$('.metric', sc), .15); nudge('Look at <b>before → after</b>. Did it help? Tap an answer.'); next($('.mcq', sc));
-  if (m.success) say('dadi', DLINES.better, { x: 972, y: 620, w: 728, ms: 5000 });
+  if (m.success) say('dadi', DLINES.better, { x: 1165, y: 590, w: 650, ms: 5000 });
   sc.appendChild(go);
 }

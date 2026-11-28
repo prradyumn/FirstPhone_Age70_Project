@@ -314,6 +314,7 @@ function birds() {
   W.tickers.add((dt) => {
     if ((next -= dt) > 0) return; next = 5 + Math.random() * 7;
     if (typeof tone !== 'function' || (typeof S !== 'undefined' && S.muted)) return;
+    if (typeof VO_AUDIO !== 'undefined' && VO_AUDIO && !VO_AUDIO.paused && !VO_AUDIO.ended) return; /* duck: no birds over a voice line */
     const f = 2400 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0);
     for (let i = 0; i < n; i++) { tone(f + i * 260, .05, 'sine', .022, i * .085); tone(f + i * 260 + 500, .04, 'sine', .015, i * .085 + .03); }
   });

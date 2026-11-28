@@ -87,14 +87,23 @@ function sDayAfter(i, ok, m) {
   const rows = [...earlier, { k: d.k, r: cur, now: true }];
   earlier.forEach(x => { S.dayResults[x.k] = { ...(S.dayResults[x.k] || {}), auto: x.r.status }; });
   S.ev.day.push({ task: d.k, played: ok ? 'managed' : 'did not manage', changesBefore: (S.dayChanges || []).map(c => c.text), replay: Object.fromEntries([...earlier.map(x => [x.k, x.r.status]), [d.k, auto.status]]), regressions: earlier.filter(x => x.reg).map(x => x.k) }); S.dayChanges = [];
-  sc.appendChild(h(`<div class="title" style="top:190px;font-size:50px">${ok ? `Dadi did it: ${d.title}!` : `The phone got in her way: ${d.title}`}</div>`));
-  sc.appendChild(h(`<img src="${A(ok ? 'CHR-D_05_laughing' : 'CHR-D_04_puzzled')}" class="char" style="left:180px;top:300px;height:520px">`));
+  sc.appendChild(h(`<div class="title" style="top:122px;font-size:48px">${ok ? `Dadi did it: ${d.title}!` : `The phone got in her way: ${d.title}`}</div>`));
+  sc.appendChild(h(`<div class="lead" style="top:192px">${i ? 'We replay <b>every</b> job on today’s phone. Did a change break one?' : 'How did her first job go?'}</div>`));
+  sc.appendChild(h(`<img src="${A(ok ? 'CHR-D_05_laughing' : 'CHR-D_04_puzzled')}" class="char" style="left:110px;top:330px;height:480px">`));
   const reg = earlier.some(x => x.reg);
-  const p = h(`<div class="panel" style="left:700px;top:290px;width:1040px"><h4>${i ? 'DID YOUR CHANGES BREAK ANYTHING?' : 'HOW DID IT GO?'}</h4>${rows.map(x => resRow(x.k, x.r).replace('<div class="tk">', `<div class="tk">${x.now ? '<span class="now">JUST NOW</span> ' : ''}`)).join('')}${reg ? `<div style="font-weight:700;font-size:24px;color:var(--orange);margin-top:6px">⚠ Oh no! A change broke a job that worked before.</div>` : ''}</div>`);
-  sc.appendChild(p); Motion.rows($$('.res', p), .3);
+  /* 4-panel replay grid (split-frame grid, Will Vail): all jobs so far "replay" at once; a job that broke flashes orange */
+  const byK = Object.fromEntries(rows.map(x => [x.k, x]));
+  const grid = h(`<div class="dgrid" style="left:560px;top:260px;width:1260px">${DAY.map((dd, j) => { const x = byK[dd.k]; const st = x ? x.r.status : 'later';
+    return `<div class="dt ${st} ${x && x.reg ? 'reg' : ''} ${j === i ? 'now' : ''}"><img src="${A(dd.img)}" alt=""><div class="info"><div class="nm">${j + 1}. ${dd.title}${j === i ? ' <span class="jn">JUST NOW</span>' : ''}</div>${x ? `<span class="st">${STLABEL[st]}</span><div class="why">${esc(x.r.why)}</div>` : '<span class="st">LATER TODAY</span>'}</div>${x && x.reg ? '<span class="broke">BROKE!</span>' : ''}<i class="scan"></i></div>`; }).join('')}</div>`);
+  sc.appendChild(grid);
+  if (Motion.ok()) {
+    const tiles = $$('.dt', grid).filter(t => !t.classList.contains('later'));
+    tiles.forEach(t => t.classList.add('replaying'));
+    tiles.forEach((t, k) => setTimeout(() => { t.classList.remove('replaying'); t.classList.add('stamped'); if (t.classList.contains('reg')) { SFX.bad(); gsap.fromTo(t, { x: -10 }, { x: 0, duration: .5, ease: 'elastic.out(1,.3)' }); } else SFX.stamp(); }, 700 + k * 420));
+  }
   const last = i === DAY.length - 1;
   nudge(reg ? '⚠ Something broke! Go on, then <b>change the phone first</b>.' : rows.some(x => x.r.status === 'blocked') ? 'Orange = the phone stops her. You can fix it before the next job.' : last ? 'Every job still works! Press <b>READY TO SHIP?</b>' : 'Every job still works! Press <b>NEXT JOB</b>.');
-  sc.appendChild(cta(last ? 'READY TO SHIP?' : 'NEXT JOB', () => last ? sStandard() : sDayPrep(i + 1), { ready: true }));
+  sc.appendChild(cta(last ? 'READY TO SHIP?' : 'NEXT JOB', () => last ? Motion.shrinkOut(sStandard, 'Dadi’s day saved to your design log') : sDayPrep(i + 1), { ready: true }));
 }
 /* ---------------- STAGE 6 ---------------- */
 const STD = [
@@ -131,7 +140,7 @@ function sCheck(idx) {
   const record = (decision) => { S.ev.standard = { tiles: rows.map(x => `${x.n} · ${x.c}`), results: Object.fromEntries(rows.map(x => [`${x.n} · ${x.c}`, x.r.status])), decision, extraChanges: S.checks - 1, flaggedByDadi: !!S.stdFlagged }; };
   /* the button that matches the result is the solid one; the other stays a quieter choice */
   sc.appendChild(cta('FIX ONE MORE THING', () => quickBuild('Fix one more thing', [...TK_BASE, ...TK_DAY], () => sCheck(idx), 'Fix what stops her. Then we check again.'), { cls: all ? 'ghost' : '', ready: !all, style: 'left:700px;top:935px' }));
-  sc.appendChild(cta('SEND TO DADI', () => { record(all ? 'ship' : 'ship with known issues'); say('dadi', DLINES.ship, { x: 1180, y: 760, w: 640 }); SFX.good(); S.dadiCfg = clone(S.cfg); setTimeout(sRaghuIntro, 3200); }, { cls: all ? '' : 'ghost', ready: all, style: 'left:1230px;top:935px' }));
+  sc.appendChild(cta('SEND TO DADI', () => { record(all ? 'ship' : 'ship with known issues'); say('dadi', DLINES.ship, { x: 1180, y: 760, w: 640 }); SFX.good(); S.dadiCfg = clone(S.cfg); setTimeout(() => Motion.shrinkOut(sRaghuIntro, 'Phone sent to Dadi!'), 3200); }, { cls: all ? '' : 'ghost', ready: all, style: 'left:1230px;top:935px' }));
 }
 /* ---------------- STAGE 7 ---------------- */
 /* Raghu's tags are exactly the four needs on his card, so tagging = pointing at his context */
@@ -201,7 +210,7 @@ function sPrinciple() {
     const own = inp.value.trim(); const o = opts.find(x => x[0] === pick); const isP = own ? null : !!(o && o[2]);
     if (!own && o && !o[2] && !warned) { warned = true; modal('That’s a feature', `<p>“${o[1]}” is one button. <b>Why</b> did it help? Pick the idea that works for Dadi AND Raghu Kaka.</p>`, [['THINK AGAIN', closeModal]], 'ONE MORE THINK'); return; }
     S.ev.raghu.principle = { text: own || o[1], isPrinciple: isP, choseFeatureFirst: warned, ownWords: !!own };
-    say('raghu', RLINES.end, { x: 560, y: 790 }); setTimeout(sCall, 2600);
+    say('raghu', RLINES.end, { x: 560, y: 790 }); setTimeout(() => Motion.shrinkOut(sCall, 'Your big idea is saved'), 2600);
   }, { off: true, offMsg: 'Pick or write an idea' });
   opts.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${400 + Math.floor(i / 2) * 160}px;width:728px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; inp.value = ''; SFX.ui(); go.setOff(false); }; sc.appendChild(b); });

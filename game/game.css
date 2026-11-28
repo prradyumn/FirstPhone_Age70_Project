@@ -537,3 +537,65 @@ img.hero.talking,img.char.talking{animation:talkBob .42s ease-in-out infinite al
 /* the thing to tap on the phone glows softly when the player seems stuck */
 .phone .tapme{position:relative;z-index:3;animation:tapMe 1.1s ease-in-out infinite;border-radius:14px}
 @keyframes tapMe{0%,100%{box-shadow:0 0 14px 4px rgba(254,231,20,.55)}50%{box-shadow:0 0 26px 10px rgba(254,231,20,.9)}}
+
+/* =========================================================
+   Cinematic beats (ideas from the reel libraries, built as game animation)
+   ========================================================= */
+/* 1. POV whip into the persona's eyes */
+.pov{position:absolute;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.pov .streak{position:absolute;inset:-10% -40%;background:repeating-linear-gradient(0deg,rgba(255,255,255,0) 0 22px,rgba(255,255,255,.35) 22px 26px,rgba(255,255,255,0) 26px 60px);filter:blur(6px);mix-blend-mode:screen}
+.pov .plbl{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--purple);color:#fff;border:5px solid #fff;border-radius:26px;padding:14px 34px;font-weight:700;font-size:44px;letter-spacing:1px;white-space:nowrap;box-shadow:0 20px 50px rgba(20,5,40,.4)}
+/* 2. main-character freeze when a Discovery Card is found */
+.cmoment{position:absolute;inset:0;z-index:65;pointer-events:none}
+.cmoment .cflash{position:absolute;inset:0;background:#fff}
+.cmoment .cmhero{position:absolute;left:40px;bottom:0;height:640px;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 22px rgba(255,255,255,.9)) drop-shadow(0 20px 30px rgba(20,5,40,.4))}
+.cmoment .cmlbl{position:absolute;left:560px;top:380px;background:#fff;border:6px solid var(--purple);border-radius:30px;padding:22px 34px 24px;box-shadow:0 24px 50px rgba(20,5,40,.45);max-width:760px}
+.cmoment .cmlbl .ctx{display:inline-block;background:var(--cyan);color:var(--purple);border-radius:12px;padding:4px 16px;font-weight:700;font-size:30px;letter-spacing:1px}
+.cmoment .cmlbl .nm{font-weight:700;font-size:54px;line-height:1.08;margin:10px 0 6px;color:var(--purple)}
+.cmoment .cmlbl .sub{font-weight:700;font-size:24px;color:var(--orange);letter-spacing:.5px}
+/* 6. sun wash on the phone + lens flare */
+.sunwash{position:absolute;inset:0;z-index:30;pointer-events:none;background:radial-gradient(circle at 78% 8%,rgba(255,255,245,1) 0,rgba(255,250,220,.9) 22%,rgba(255,240,190,.55) 48%,rgba(255,235,180,.2) 75%)}
+.lensflare{position:absolute;z-index:46;width:260px;height:260px;margin:-130px 0 0 -130px;pointer-events:none;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(255,246,200,.9) 8%,rgba(255,220,120,.35) 26%,rgba(255,200,90,0) 60%),conic-gradient(from 0deg,transparent 0 10deg,rgba(255,240,180,.5) 12deg,transparent 14deg 100deg,rgba(255,240,180,.4) 102deg,transparent 104deg 190deg,rgba(255,240,180,.5) 192deg,transparent 194deg 280deg,rgba(255,240,180,.4) 282deg,transparent 284deg)}
+/* 7. stage ending: the scene becomes a card that flies into the log */
+#scene.shrinking{background:linear-gradient(155deg,var(--lav),var(--aqua));border:10px solid #fff;border-radius:60px;box-shadow:0 30px 80px rgba(20,5,40,.4);overflow:hidden}
+/* 3. before / after match cut */
+.cmp{position:absolute;width:390px;height:800px;transform:scale(.62);transform-origin:0 0;cursor:ew-resize;touch-action:none}
+.cmp .half{position:absolute;inset:0}
+.cmp .half .phone{pointer-events:none}
+.cmp .seam{position:absolute;top:-10px;bottom:-10px;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 0 3px var(--purple),0 0 30px rgba(255,255,255,.9);border-radius:4px;z-index:5}
+.cmp .seam i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:var(--yellow);border:5px solid var(--purple);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:34px;color:var(--purple)}
+.cmp .lb{position:absolute;top:-58px;z-index:6;background:var(--purple);color:#fff;border-radius:14px;padding:6px 18px;font-weight:700;font-size:30px;letter-spacing:1px}
+.cmp .lb.l{left:0}.cmp .lb.r{right:0;background:var(--teal)}
+.cmp .cflashs{position:absolute;inset:0;z-index:7;background:#fff;animation:wFlash2 .3s ease-out forwards;border-radius:60px}
+@keyframes wFlash2{from{opacity:.9}to{opacity:0}}
+.cmpnote{position:absolute;font-family:Inter,sans-serif;font-weight:600;font-size:21px;line-height:1.3;color:var(--dgray)}
+.cmpnote b{color:var(--purple)}
+/* 4. Dadi's Day replay grid */
+.dgrid{position:absolute;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dt{position:relative;display:flex;gap:14px;align-items:center;min-height:250px;background:#fff;border:5px solid var(--lgray);border-radius:26px;padding:14px 18px;overflow:hidden;transition:border-color .3s,background .3s}
+.dt img{height:200px;flex:none}
+.dt .info{flex:1}
+.dt .nm{font-weight:700;font-size:28px;line-height:1.15}
+.dt .jn{display:inline-block;background:var(--purple);color:#fff;border-radius:8px;padding:2px 8px;font-size:15px;vertical-align:middle;letter-spacing:.5px}
+.dt .st{display:inline-block;margin:8px 0 6px;border-radius:10px;padding:5px 12px;font-weight:700;font-size:18px;background:var(--lgray);color:var(--dgray)}
+.dt .why{font-family:Inter,sans-serif;font-weight:600;font-size:19px;line-height:1.3;color:var(--dgray)}
+.dt.pass{border-color:var(--pass)}.dt.pass .st{background:var(--pass);color:#fff}
+.dt.struggle{border-color:var(--struggle)}.dt.struggle .st{background:var(--struggle);color:var(--purple)}
+.dt.blocked{border-color:var(--blocked)}.dt.blocked .st{background:var(--blocked);color:var(--purple)}
+.dt.later{opacity:.45;border-style:dashed}
+.dt.now{box-shadow:0 0 0 4px var(--purple)}
+.dt.reg{background:rgba(245,165,36,.14);animation:regFlash .5s ease-in-out 3}
+@keyframes regFlash{50%{background:rgba(245,165,36,.5)}}
+.dt .broke{position:absolute;right:14px;top:12px;transform:rotate(8deg);border:5px solid var(--orange);color:var(--orange);background:#fff;border-radius:12px;padding:2px 12px;font-weight:700;font-size:28px}
+.dt .scan{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(rgba(34,211,238,0),rgba(34,211,238,.35),rgba(34,211,238,0));opacity:0;pointer-events:none}
+.dt.replaying{filter:grayscale(1)}
+.dt.replaying .st,.dt.replaying .why,.dt.replaying .broke{opacity:0}
+.dt.replaying .scan{opacity:1;animation:scan .7s linear infinite}
+@keyframes scan{to{top:100%}}
+.dt.stamped .st{animation:stampIn .4s cubic-bezier(.2,1.6,.4,1) both}
+.dt.stamped .broke{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{0%{transform:scale(2.4) rotate(-8deg);opacity:0}100%{opacity:1}}
+/* 5. words Dadi/Raghu can't read "boil" like hand-drawn squiggles (boil text @artzenmedia) */
+.view-dadi .sq,.view-raghu .sq{animation:boil .42s steps(1) infinite}
+@keyframes boil{0%{transform:translate(0,0) rotate(0)}33%{transform:translate(.6px,-.5px) rotate(-1.2deg)}66%{transform:translate(-.5px,.4px) rotate(1deg)}}
+@media (prefers-reduced-motion: reduce){.view-dadi .sq,.view-raghu .sq,.dt.reg{animation:none}}

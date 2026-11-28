@@ -106,6 +106,16 @@ const SFX = {
   ring: (m) => { for (let i = 0; i < 2; i++) { tone(880, .35, 'sine', .12, i * .5, m); tone(1100, .35, 'sine', .08, i * .5, m); } },
   tick: () => tone(1800, .03, 'square', .03),
   stamp: () => { tone(120, .15, 'square', .12); tone(80, .2, 'sine', .15, .02); },
+  /* sound design: a hit for flashes/cards, a filtered-noise whoosh for whips and moves */
+  hit: () => { tone(70, .28, 'sine', .22); tone(140, .12, 'triangle', .08, .01); tone(1900, .05, 'square', .025); },
+  whoosh: (vol = .05, dur = .5) => {
+    if (S.muted) return; const c = ac(); if (!c) return;
+    const n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(1900, t + dur * .45); f.frequency.exponentialRampToValueAtTime(420, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + dur);
+  },
 };
 
 /* ---------- voice (browser speech + subtitles) ---------- */
