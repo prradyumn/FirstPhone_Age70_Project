@@ -174,7 +174,7 @@ function sRaghuTest(part = 'rcall', res = {}) {
   personaStrip(sc, 'raghu'); hero(sc, 'CHR-R_04_frustrated_phone', { h: 480 });
   const arena = playArena(sc, {
     kind: part, target: 'mohan', mode: 'raghu', showCards: false, goal: t, cfg: S.rcfg, speedTo: 'mohan', glare: true, oneHand: true, rightTitle: part === 'rcall' ? 'JOB A OF 2' : 'JOB B OF 2',
-    onDone: (ok) => { res[part] = ok; if (ok) { SFX.good(); addPoints(100, 'Raghu Kaka did it'); say('raghu', part === 'rcall' ? RLINES.ok1 : RLINES.ok2, { x: 110, y: 740, w: 640 }); } setTimeout(() => part === 'rcall' ? sRaghuTest('ranswer', res) : sRaghuResult(res), 2600); },
+    onDone: (ok) => { res[part] = ok; if (ok) { SFX.good(); addPoints(100, 'Raghu Kaka did it'); say('raghu', part === 'rcall' ? RLINES.ok1 : RLINES.ok2, { x: 110, y: 740, w: 600, near: true }); } setTimeout(() => part === 'rcall' ? sRaghuTest('ranswer', res) : sRaghuResult(res), 2600); },
   });
   nudge(part === 'rcall' ? 'Play as Raghu Kaka. <b>Call Mohan.</b>' : 'Watch the pocket. Can Raghu Kaka <b>notice</b> the call?');
   sc.appendChild(cta('STOP TEST', () => { arena.phone.destroy(); res[part] = false; part === 'rcall' ? sRaghuTest('ranswer', res) : sRaghuResult(res); }, { cls: 'main alt' }));

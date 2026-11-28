@@ -27,6 +27,12 @@ export function buildWorld() {
 }
 function paperPreload() { ['CHR-D_08_phone_far_squint', 'CHR-D_07_phone_call'].forEach(n => paperTex(n)); }
 const dadi = () => W.player;
+/* speech bubbles point at the 3D Dadi's head, and she bobs while she talks */
+window.sayAnchor = Object.assign(window.sayAnchor || {}, {
+  dadi: () => { const D = W.player; if (!W.active || !D || !D.mesh.visible) return null; const s = toStage(D.group.position.clone().add(V(0, (D.H || 1.55) * .86, 0))); return s.behind || s.x < 0 || s.x > 1920 || s.y < 0 || s.y > 1080 ? null : s; },
+});
+document.addEventListener('saystart', e => { if (e.detail.who === 'dadi' && W.player) W.player.talking = true; });
+document.addEventListener('saydone', e => { if (e.detail.who === 'dadi' && W.player) W.player.talking = false; });
 
 /* ---------- small HTML helpers on the 1920×1080 stage ---------- */
 const NEEDS = [
@@ -132,7 +138,7 @@ async function openGift() {
   if (ok) {
     await new Promise(r => { gsap.to(ph.scale, { x: 3.2, y: 3.2, z: 3.2, duration: .9, delay: .25, ease: 'back.out(1.8)' }); gsap.to(ph.position, { y: SPOTS.gift.y + 1.05, duration: 1.2, delay: .25, ease: 'power2.out' }); gsap.to(rays.scale, { x: 2.6, y: 2.6, duration: .9, delay: .25, ease: 'power2.out' }); gsap.to(ph.rotation, { y: .25 + Math.PI * 2, duration: 1.6, delay: .25, ease: 'power2.inOut', onComplete: r }); });
   } else { ph.scale.setScalar(3.2); ph.position.y += 1.05; }
-  say('dadi', DLINES.start, { x: 110, y: 760, w: 640 });
+  say('dadi', DLINES.start, { x: 110, y: 760, w: 600, near: true });
   await wait(900);
   /* the phone flies into Dadi's hands → the phone screen (UI) takes over */
   const flash = h(`<div class="w-flash"></div>`); sc.appendChild(flash);

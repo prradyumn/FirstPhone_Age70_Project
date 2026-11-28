@@ -147,16 +147,67 @@ const SPK = {
   dadi: { name: 'DADI', img: 'CHR-A_01_dadi' }, raghu: { name: 'RAGHU KAKA', img: 'CHR-A_02_raghu' },
   you: { name: 'YOU', img: 'CHR-A_03_student' }, guide: { name: 'MISSION GUIDE', img: 'STG_03_step_into_shoes' },
 };
-let bubbleTimer = null;
+/* ---------- speech bubble (comic style) ----------
+   - if the speaker is on screen (a .hero/.char picture, or the 3D Dadi via window.sayAnchor), the bubble's tail
+     points at their head and their picture "talks" (gentle bob); with { near: true } the bubble sits right by them
+   - otherwise their face sits on the bubble
+   - words pop in one by one with a quick yellow flash, in time with the voice-over (read-along captions) */
+let bubbleTimer = null, sayTick = null;
+function speakerAnchor(who) {
+  if (window.sayAnchor && window.sayAnchor[who]) { const a = window.sayAnchor[who](); if (a) return a; }
+  const key = who === 'raghu' ? 'CHR-R' : who === 'dadi' ? 'CHR-D' : null; if (!key) return null;
+  const im = $$('#scene img.hero, #scene img.char').find(i => i.getAttribute('src').includes(key) && i.offsetWidth);
+  if (!im) return null; const r = stageXY(im); return { x: r.x + r.w * .52, y: r.y + r.h * .13, el: im };
+}
 function say(who, line, opts = {}) {
-  const sp = SPK[who]; $$('.bubble.vo').forEach(b => b.remove()); clearTimeout(bubbleTimer);
-  const b = h(`<div class="bubble vo pop" style="left:${opts.x ?? 560}px;top:${opts.y ?? 770}px;width:${opts.w ?? 800}px">
-    <img src="${A(sp.img)}" alt=""><div style="flex:1"><div class="who">${sp.name}${opts.tag ? ' · ' + opts.tag : ''}</div><div class="line">“${esc(line)}”</div></div>
-    <button class="rep" title="Replay">▶</button></div>`);
-  b.querySelector('.rep').onclick = () => speak(line, who, opts.vo);
+  const sp = SPK[who]; $$('.bubble.vo,.sb.vo').forEach(b => b.remove()); clearTimeout(bubbleTimer); clearInterval(sayTick); $$('.talking').forEach(e => e.classList.remove('talking'));
+  const anc = opts.anchor === false ? null : speakerAnchor(who);
+  const words = String(line).split(/\s+/).filter(Boolean);
+  const b = h(`<div class="sb vo ${anc ? 'tailed' : 'port'}"><div class="body">
+    <span class="who">${anc ? '' : `<img src="${A(sp.img)}" alt="">`}${sp.name}${opts.tag ? ' · ' + opts.tag : ''}</span>
+    <div class="line">${words.map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</div>
+    <button class="rep" title="Hear it again" aria-label="Hear it again">▶</button></div></div>`);
+  let w = Math.min(opts.w ?? 640, 900); if (anc && opts.near) w = Math.min(w, 600);
+  b.style.width = w + 'px'; b.style.left = (opts.x ?? 560) + 'px'; b.style.top = (opts.y ?? 770) + 'px';
   (opts.parent || $('#scene')).appendChild(b);
+  const bh = b.offsetHeight;
+  if (anc && opts.near) { /* sit just above the speaker's head */
+    const x = clamp(anc.x - w * .3, 24, 1896 - w); let y = anc.y - bh - 56; y = clamp(y, 200, 1040 - bh);
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+  }
+  /* comic tail from the bubble edge toward the speaker's head */
+  if (anc) {
+    const x = parseFloat(b.style.left), y = parseFloat(b.style.top), hh = b.offsetHeight; let bx, by;
+    if (anc.y > y + hh) { bx = clamp(anc.x, x + 46, x + w - 46); by = y + hh; } else if (anc.y < y) { bx = clamp(anc.x, x + 46, x + w - 46); by = y; }
+    else if (anc.x < x) { bx = x; by = clamp(anc.y, y + 34, y + hh - 34); } else { bx = x + w; by = clamp(anc.y, y + 34, y + hh - 34); }
+    let dx = anc.x - bx, dy = anc.y - by; const d = Math.hypot(dx, dy) || 1, L = Math.min(d - 18, 78);
+    if (L > 14) {
+      dx /= d; dy /= d; const nx = -dy, ny = dx, hw = 17, P = 300, lx = bx - x + P, ly = by - y + P;
+      const tx = lx + dx * L, ty = ly + dy * L, ax = lx + nx * hw, ay = ly + ny * hw, cx = lx - nx * hw, cy = ly - ny * hw;
+      const path = `M${ax},${ay} Q${lx + dx * L * .45 + nx * 6},${ly + dy * L * .45 + ny * 6} ${tx},${ty} Q${lx + dx * L * .55 - nx * 10},${ly + dy * L * .55 - ny * 10} ${cx},${cy}`;
+      b.insertAdjacentHTML('beforeend', `<svg class="tail" style="left:-${P}px;top:-${P}px;width:${w + P * 2}px;height:${hh + P * 2}px"><path d="${path}" fill="#fff" stroke="#5B2E85" stroke-width="4" stroke-linejoin="round"/><line x1="${ax - dx * 3}" y1="${ay - dy * 3}" x2="${cx - dx * 3}" y2="${cy - dy * 3}" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`);
+      b.style.transformOrigin = `${bx - x}px ${by - y}px`;
+    }
+    anc.el && anc.el.classList.add('talking');
+  }
+  tone(540, .06, 'sine', .05); tone(820, .05, 'sine', .035, .045); /* soft pop */
+  /* read-along: reveal words in time with the clip (or an estimate for the browser voice / sound off) */
+  const ws = $$('.w', b), t0 = performance.now(), est = Math.max(1.4, words.length * .34);
+  const reveal = () => {
+    if (!b.isConnected) { clearInterval(sayTick); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); return; }
+    let p; const a = VO_AUDIO; if (S.muted || opts.silent) p = (performance.now() - t0) / 1000 / Math.max(.6, words.length * .05);
+    else if (a && a.duration && isFinite(a.duration)) p = a.currentTime / a.duration; else p = (performance.now() - t0) / 1000 / est;
+    const n = Math.min(ws.length, Math.ceil(p * ws.length * 1.06 + .5));
+    ws.forEach((e, i) => { if (i < n && !e.classList.contains('on')) e.classList.add('on'); e.classList.toggle('cur', i === n - 1 && p < 1); });
+    if (n >= ws.length && p >= 1) { clearInterval(sayTick); ws.forEach(e => e.classList.remove('cur')); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); }
+  };
+  const start = () => { clearInterval(sayTick); ws.forEach(e => e.classList.remove('on', 'cur')); sayTick = setInterval(reveal, 60); document.dispatchEvent(new CustomEvent('saystart', { detail: { who } })); anc && anc.el && anc.el.classList.add('talking'); };
+  b.querySelector('.rep').onclick = e => { e.stopPropagation(); speak(line, who, opts.vo); setTimeout(start, 60); };
   if (!opts.silent) speak(line, who, opts.vo);
-  if (opts.hold !== true) bubbleTimer = setTimeout(() => b.remove(), opts.ms || Math.max(4200, line.length * 75));
+  setTimeout(start, 60);
+  const life = opts.ms || Math.max(4200, line.length * 75);
+  const close = () => { if (!b.isConnected) return; const a = VO_AUDIO; if (a && !a.paused && !a.ended) { bubbleTimer = setTimeout(close, 500); return; } b.classList.add('out'); setTimeout(() => b.remove(), 260); };
+  if (opts.hold !== true) bubbleTimer = setTimeout(close, life);
   return b;
 }
 

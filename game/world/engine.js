@@ -118,7 +118,7 @@ export class Cutout {
     this.walk = lerp(this.walk, moving ? 1 : 0, Math.min(1, dt * 8));
     this.flip = lerp(this.flip, this.facing, Math.min(1, dt * 12)); /* paper turn: squashes through zero */
     const ph = this.t * 10.5, idle = 1 - this.walk;
-    this.pivot.position.y = Math.abs(Math.sin(ph)) * .07 * this.walk;
+    this.pivot.position.y = Math.abs(Math.sin(ph)) * .07 * this.walk + (this.talking ? Math.abs(Math.sin(this.t * 12)) * .025 : 0); /* a little bob while talking */
     this.pivot.rotation.z = Math.sin(ph) * .065 * this.walk + Math.sin(this.t * 1.3) * .012 * idle;
     if (this.H) this.mesh.scale.set(this.w * (Math.abs(this.flip) < .08 ? .08 * Math.sign(this.flip || 1) : this.flip), this.H * this.pop * (1 + Math.sin(this.t * 2.2) * .012 * idle), 1);
     /* cylindrical billboard: stand up toward the camera */
