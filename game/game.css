@@ -599,3 +599,6 @@ img.hero.talking,img.char.talking{animation:talkBob .42s ease-in-out infinite al
 .view-dadi .sq,.view-raghu .sq{animation:boil .42s steps(1) infinite}
 @keyframes boil{0%{transform:translate(0,0) rotate(0)}33%{transform:translate(.6px,-.5px) rotate(-1.2deg)}66%{transform:translate(-.5px,.4px) rotate(1deg)}}
 @media (prefers-reduced-motion: reduce){.view-dadi .sq,.view-raghu .sq,.dt.reg{animation:none}}
+/* clean screens: no blurred photo behind screens, no decorative blobs, and tutorials dim softly without blurring */
+#bg,.decor{display:none !important}
+.coach .dim{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}

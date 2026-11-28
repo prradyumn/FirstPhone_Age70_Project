@@ -150,7 +150,7 @@ async function openGift() {
   if (ok) {
     await new Promise(r => { gsap.to(ph.scale, { x: 3.2, y: 3.2, z: 3.2, duration: .9, delay: .25, ease: 'back.out(1.8)' }); gsap.to(ph.position, { y: SPOTS.gift.y + 1.05, duration: 1.2, delay: .25, ease: 'power2.out' }); gsap.to(rays.scale, { x: 2.6, y: 2.6, duration: .9, delay: .25, ease: 'power2.out' }); gsap.to(ph.rotation, { y: .25 + Math.PI * 2, duration: 1.6, delay: .25, ease: 'power2.inOut', onComplete: r }); });
   } else { ph.scale.setScalar(3.2); ph.position.y += 1.05; }
-  say('dadi', DLINES.start, { x: 110, y: 760, w: 600, near: true });
+  /* (her "let me try" line plays once, on the phone screen) */
   await wait(900);
   /* the phone flies into Dadi's hands → the phone screen (UI) takes over */
   const flash = h(`<div class="w-flash"></div>`); sc.appendChild(flash);
@@ -183,7 +183,7 @@ export async function wPlay(retry) {
   HINTS.beDadi = 'You are Dadi now. Open the Phone app, find yourself and call. When something goes wrong, you get a Discovery Card. Find 3.';
   const D = dadi(); D.stop(); D.group.position.copy(SPOTS.giftStand); D.facing = 1; await D.set('CHR-D_08_phone_far_squint', 1.62);
   whoosh(.04); arenaShot();
-  sc.appendChild(h(`<div class="w-vig"></div>`)); personaStrip(sc);
+  /* clean: Dadi (in the world), her words, and the phone. No overlays. */
   const { phone } = playArena(sc, {
     kind: 'call', target: 'beta', minCards: 3, lpPity: true, goal: 'Call your grandchild (you!)',
     onDone: (ok, m) => {
@@ -257,5 +257,5 @@ async function lanterns() {
   const msg = h(`<div class="w-title low"><div class="big">${S.cards.length} problems found</div><div class="sub">Dadi’s problems are your clues. Now go fix them!</div></div>`); sc.appendChild(msg);
   if (window.gsap) gsap.from(msg.children, { y: 30, opacity: 0, duration: .8, stagger: .2, delay: .6, ease: 'back.out(1.6)' });
   const leave = async () => { if (leave.done) return; leave.done = true; await iris(true); W.tickers.delete(tk); ls.forEach(s => W.scene.remove(s)); show(false); sUnlock(); iris(false); };
-  skipBtn(sc, leave); setTimeout(leave, 4600);
+  setTimeout(() => { if (!leave.done) { sc.appendChild(cta('SEE MY CARDS', leave, { ready: true })); nudge('Press <b>SEE MY CARDS</b>.'); } }, 2600);
 }

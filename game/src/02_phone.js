@@ -80,9 +80,9 @@ function Phone(parent, o) {
       + (dockIds.length ? `<div class="pdots" style="bottom:${z.ic + 84}px"><i class="on"></i><i></i></div><div class="dock" style="height:${z.ic + 22}px">${dockIds.map(id => appEl(id, true)).join('')}</div>` : '');
     if (sim) {
       const unread = mode === 'raghu' || cfg.labels !== 'hi';
-      if (unread && mode === 'dadi') soon(() => { if (P.screen === 'home') { fire('words'); voice('words'); } }, 2500);
+      if (unread && mode === 'dadi') soon(() => { if (P.screen === 'home') { fire('words'); voice('words'); } }, 7000);
       if (mode === 'raghu') later(() => voice('script'), 2500);
-      if (apps.length > 6 && !cfg.speed) soon(() => { if (!P.done && P.screen === 'home') fire('many'); }, 9000);
+      if (apps.length > 6 && !cfg.speed) soon(() => { if (!P.done && P.screen === 'home') fire('many'); }, 16000);
     }
   }
   function appScreen(title, body, opts = {}) {
@@ -233,8 +233,8 @@ function Phone(parent, o) {
   /* ---------- boot ---------- */
   base(); home();
   if (sim && o.task) {
-    if (mode === 'dadi' && (cfg.size === 'S' || cfg.size === 'M')) soon(() => { fire('small'); voice('small'); }, 1200);
-    if (o.glare && !cfg.contrast) soon(() => { fire('glare'); voice('glare'); }, 4500);
+    if (mode === 'dadi' && (cfg.size === 'S' || cfg.size === 'M')) soon(() => { fire('small'); voice('small'); }, 3000);
+    if (o.glare && !cfg.contrast) soon(() => { fire('glare'); voice('glare'); }, 11000);
     every(() => P.armed && lose(1), 1500);
     const k = o.task.kind; if (['video', 'popup', 'ranswer'].includes(k)) later(arm, 2500);
     if (k === 'popup' && cfg.popups === 'ask') later(popup, 1200);

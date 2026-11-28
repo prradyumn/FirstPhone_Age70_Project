@@ -132,6 +132,14 @@ Audience is a Grade 5 student (the brief says Grade 6; designing for Grade 5 rea
 - **2D art:** made with ChatGPT; PNG originals sit in the parent `Dadis_Shoes_Assets` folder (see its `CONTEXT.md` and `manifest.csv` for the art bible). The game uses webp copies in `game/assets/`.
 - **3D blockouts (Blender 5.x, bpy):** `blender/` — scripts `a01_phone.py`, `a02_gift_props.py`, `a03_scenes.py`, `lib.py`; outputs (.blend/.glb/previews) in `blender/out/`. Not yet used in the web game.
 
+### Clean screens + pacing (branch `indie-world`, latest) — keep these
+The owner's rule: **each screen = the character, their dialogue, and the one action. Nothing layered on top.** If a screen needs more, split it into two screens.
+- No blurred photo wallpapers behind screens (`setBG` is a no-op, `#bg`/`.decor` hidden); tutorials dim without blur; no full-screen effect overlays during play (the POV whip and card freeze were removed from play screens; `Motion.pov`/`cardMoment` still exist but are not used). Play screens: persona picture (`hero`) + bubble + phone + one job panel; no persona strip there.
+- **Dialogue never overlaps:** `say()` queues lines (`sayQ`); a line finishes (voice ended) and stays `SAY_HOLD` (1.3 s) before the next shows; duplicates are dropped; `scene()` clears the queue (`sayReset`).
+- **Nothing rushes past a line:** use `whenQuiet(cb)` instead of fixed `setTimeout`s; buttons that follow a line appear only when it has finished. After a phone job the game waits for the player: SEE WHAT CHANGED (Fix It test), HOW DID IT GO? (Dadi's Day), NEXT JOB / SEE WHAT HAPPENED (Raghu), SEE MY CARDS (world lanterns).
+- Split screens: Learn = "What changed for Dadi?" (before/after phone, numbers, Dadi's reaction) → `sLogAsk` "Did your change help?" (just the answers). Day job screen = job title + Dadi + her line. Raghu intro = Raghu + his line.
+- Automatic Discovery Cards are spaced out on the phone (small 3 s, words 7 s, glare 11 s, many apps 16 s after the first tap).
+
 ### Declutter pass 2 (branch `indie-world`) — keep these
 A 24-year-old tester "didn't know what to figure out and clicked randomly", so every screen now follows:
 - **One thing to look at, one instruction (yellow nudge, bottom-left, never under a button), one button.** Disabled buttons are hidden (`.cta.off`), and pop in when they can be pressed. Where two choices are real, the recommended one is solid and the other is `cls: 'ghost'` (Day job: START JOB vs CHANGE PHONE FIRST; Ship check: whichever matches the result; Results: COPY LOG vs play again).

@@ -169,7 +169,24 @@ function speakerAnchor(who) {
   const im = $$('#scene img.hero, #scene img.char').find(i => i.getAttribute('src').includes(key) && i.offsetWidth);
   if (!im) return null; const r = stageXY(im); return { x: r.x + r.w * .52, y: r.y + r.h * .13, el: im };
 }
+/* one line at a time: a new line waits until the current one has been spoken AND stayed up long enough to read */
+let sayQ = [], sayBusy = false, sayCur = null;
+const SAY_HOLD = 1300; /* reading time after the voice ends */
 function say(who, line, opts = {}) {
+  if (sayBusy && sayCur && sayCur.b.isConnected) {
+    if (sayCur.line === line || sayQ.some(q => q.line === line)) return sayCur.b; /* never repeat a line */
+    sayQ.push({ who, line, opts }); if (sayQ.length > 2) sayQ.splice(0, sayQ.length - 2); return sayCur.b;
+  }
+  return sayShow(who, line, opts);
+}
+/* run cb once nobody is talking and no line is waiting (used instead of fixed timers, so nothing rushes past a line) */
+function whenQuiet(cb, extra = 300, after = 1400) {
+  /* start checking only after `after` ms, so a line that is about to start (scheduled with a short delay) is waited for too */
+  const sc = S.scene, t0 = performance.now();
+  const iv = setInterval(() => { if (S.scene !== sc) return clearInterval(iv); if (performance.now() - t0 < after) return; if (!sayBusy && !sayQ.length) { clearInterval(iv); setTimeout(() => S.scene === sc && cb(), extra); } }, 200);
+}
+function sayReset() { sayQ = []; sayBusy = false; sayCur = null; clearInterval(sayTick); }
+function sayShow(who, line, opts = {}) {
   const sp = SPK[who]; $$('.bubble.vo,.sb.vo').forEach(b => b.remove()); clearTimeout(bubbleTimer); clearInterval(sayTick); $$('.talking').forEach(e => e.classList.remove('talking'));
   const anc = opts.anchor === false ? null : speakerAnchor(who);
   const words = String(line).split(/\s+/).filter(Boolean);
@@ -181,8 +198,10 @@ function say(who, line, opts = {}) {
   b.style.width = w + 'px'; b.style.left = (opts.x ?? 560) + 'px'; b.style.top = (opts.y ?? 770) + 'px';
   (opts.parent || $('#scene')).appendChild(b);
   const bh = b.offsetHeight;
-  if (anc && opts.near) { /* sit just above the speaker's head */
-    const x = clamp(anc.x - w * .3, 24, 1896 - w); let y = anc.y - bh - 56; y = clamp(y, 200, 1040 - bh);
+  if (anc && opts.near) { /* sit just above the speaker's head, and never over the phone on play screens */
+    const ph = $('#scene > .phone'); let maxR = 1896; if (ph) { const r = stageXY(ph); if (anc.x < r.x) maxR = r.x - 18; }
+    if (w > maxR - 24) { w = maxR - 24; b.style.width = w + 'px'; }
+    const x = clamp(anc.x - w * .3, 24, maxR - w); let y = anc.y - b.offsetHeight - 56; y = clamp(y, 200, 1040 - b.offsetHeight);
     b.style.left = x + 'px'; b.style.top = y + 'px';
   }
   /* comic tail from the bubble edge toward the speaker's head */
@@ -202,21 +221,28 @@ function say(who, line, opts = {}) {
   }
   tone(540, .06, 'sine', .05); tone(820, .05, 'sine', .035, .045); /* soft pop */
   /* read-along: reveal words in time with the clip (or an estimate for the browser voice / sound off) */
-  const ws = $$('.w', b), t0 = performance.now(), est = Math.max(1.4, words.length * .34);
+  sayBusy = true; sayCur = { line, b };
+  const ws = $$('.w', b); let t0 = performance.now(); const est = Math.max(1.6, words.length * .36);
+  /* line finished: keep it up for reading time, then hand over to the next waiting line (if any) */
+  const finished = () => setTimeout(() => {
+    if (!sayCur || sayCur.b !== b) return; sayBusy = false;
+    if (sayQ.length) { const nx = sayQ.shift(); b.classList.add('out'); setTimeout(() => b.remove(), 260); sayShow(nx.who, nx.line, nx.opts); }
+  }, SAY_HOLD);
   const reveal = () => {
-    if (!b.isConnected) { clearInterval(sayTick); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); return; }
-    let p; const a = VO_AUDIO; if (S.muted || opts.silent) p = (performance.now() - t0) / 1000 / Math.max(.6, words.length * .05);
-    else if (a && a.duration && isFinite(a.duration)) p = a.currentTime / a.duration; else p = (performance.now() - t0) / 1000 / est;
+    if (!b.isConnected) { clearInterval(sayTick); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); if (sayCur && sayCur.b === b) sayBusy = false; return; }
+    let p; const a = VO_AUDIO; if (S.muted || opts.silent || !(a && a.duration && isFinite(a.duration))) p = (performance.now() - t0) / 1000 / est;
+    else p = a.ended ? 1 : a.currentTime / a.duration;
     const n = Math.min(ws.length, Math.ceil(p * ws.length * 1.06 + .5));
     ws.forEach((e, i) => { if (i < n && !e.classList.contains('on')) e.classList.add('on'); e.classList.toggle('cur', i === n - 1 && p < 1); });
-    if (n >= ws.length && p >= 1) { clearInterval(sayTick); ws.forEach(e => e.classList.remove('cur')); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); }
+    const talking = !S.muted && !opts.silent && ((a && !a.paused && !a.ended) || (window.speechSynthesis && speechSynthesis.speaking));
+    if (n >= ws.length && p >= 1 && !talking) { clearInterval(sayTick); ws.forEach(e => e.classList.remove('cur')); anc && anc.el && anc.el.classList.remove('talking'); document.dispatchEvent(new CustomEvent('saydone', { detail: { who } })); finished(); }
   };
-  const start = () => { clearInterval(sayTick); ws.forEach(e => e.classList.remove('on', 'cur')); sayTick = setInterval(reveal, 60); document.dispatchEvent(new CustomEvent('saystart', { detail: { who } })); anc && anc.el && anc.el.classList.add('talking'); };
+  const start = () => { clearInterval(sayTick); t0 = performance.now(); ws.forEach(e => e.classList.remove('on', 'cur')); sayTick = setInterval(reveal, 60); document.dispatchEvent(new CustomEvent('saystart', { detail: { who } })); anc && anc.el && anc.el.classList.add('talking'); };
   b.querySelector('.rep').onclick = e => { e.stopPropagation(); speak(line, who, opts.vo); setTimeout(start, 60); };
   if (!opts.silent) speak(line, who, opts.vo);
   setTimeout(start, 60);
-  const life = opts.ms || Math.max(4200, line.length * 75);
-  const close = () => { if (!b.isConnected) return; const a = VO_AUDIO; if (a && !a.paused && !a.ended) { bubbleTimer = setTimeout(close, 500); return; } b.classList.add('out'); setTimeout(() => b.remove(), 260); };
+  const life = Math.max(opts.ms || 0, 5000, est * 1000 + SAY_HOLD + 2500);
+  const close = () => { if (!b.isConnected) return; const a = VO_AUDIO; if ((a && !a.paused && !a.ended) || (sayCur && sayCur.b === b && sayBusy)) { bubbleTimer = setTimeout(close, 500); return; } b.classList.add('out'); setTimeout(() => b.remove(), 260); };
   if (opts.hold !== true) bubbleTimer = setTimeout(close, life);
   return b;
 }
@@ -322,9 +348,10 @@ function showInfo() {
 }
 
 /* ---------- scene helpers ---------- */
-function setBG(wall) { const bg = $('#bg'); if (wall) { bg.style.backgroundImage = `url(${A(wall)})`; bg.classList.add('on'); } else bg.classList.remove('on'); }
+/* no blurred photo behind screens any more: a clean background, so only the character, the dialogue and the action show */
+function setBG(wall) { const bg = $('#bg'); bg.classList.remove('on'); }
 function scene(name, wall) {
-  S.scene = name; closeModal(); S.build = null; if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
+  S.scene = name; closeModal(); S.build = null; sayReset(); $$('.cmoment,.pov').forEach(x => x.remove()); if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
   $$('#cfuFrame,#cfuDone').forEach(x => x.remove()); const sc = $('#scene'); sc.innerHTML = ''; sc.className = ''; setBG(wall); $$('.nudge').forEach(n => n.remove());
   requestAnimationFrame(() => Motion.sceneIn(sc)); next(null); clearPoint(); objective(objFor(name));
   return sc;

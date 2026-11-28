@@ -26,7 +26,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const ph = await p.locator('#scene .phone .scr').boundingBox();
   if (ph) { await p.mouse.click(ph.x + ph.width / 2, ph.y + ph.height * .45); }
   await wait(6500); await shot('08_cards');
-  await next(); await wait(1600); await shot('09a_lanterns'); await wait(2000); await shot('09b_lanterns'); await wait(1300); await shot('09c_iris'); await wait(1500); await shot('10_unlock');
+  await next(); await wait(1600); await shot('09a_lanterns'); await wait(2000); await shot('09b_lanterns'); await next(); await wait(500); await shot('09c_iris'); await wait(1500); await shot('10_unlock');
   console.log('scene', await p.evaluate(() => window.__G.S.scene), 'cards', await p.evaluate(() => window.__G.S.cards.join(',')));
   console.log('ERRORS', JSON.stringify(errors));
   await b.close();

@@ -158,14 +158,14 @@ function playArena(sc, { kind, target, glare = true, onDone, oneHand = false, wa
   refresh();
   const phone = Phone(sc, {
     cfg, mode, x: 790, y: 150, interactive: true, glare, oneHand, lpPity, task: { kind, target }, speedTo, youName: S.name, youImg: 'CHR-A_03_student',
-    onCard: id => { if (mode === 'dadi') { window.__lastPhone = phone; if (awardCard(id, refresh) && CARDS[id]) { lightNeed(CARDS[id].ctx); Motion.cardMoment(id); if (id === 'glare') Motion.sunWash(phone.el); } if (minCards) nudge(S.cards.length >= minCards ? '✔ <b>' + S.cards.length + ' cards!</b> Press <b>START FIXING</b>, or keep playing.' : `Card ${S.cards.length} of ${minCards}! Keep trying to call.`); } },
+    onCard: id => { if (mode === 'dadi') { window.__lastPhone = phone; if (awardCard(id, refresh) && CARDS[id]) lightNeed(CARDS[id].ctx); if (minCards) nudge(S.cards.length >= minCards ? '✔ <b>' + S.cards.length + ' cards!</b> Press <b>START FIXING</b>, or keep playing.' : `Card ${S.cards.length} of ${minCards}! Keep trying to call.`); } },
     onPatience: v => { right.querySelector('.pv').textContent = Math.round(v); const fl = right.querySelector('.fl'); fl.style.width = v + '%'; fl.classList.toggle('low', v < 40); },
     onVoice: k => { if (mode === 'raghu') { const map = { script: 'script', rnames: 'rnames', names: 'rnames', missed: 'missed', swipe: 'swipe', tap: 'tap' }; if (map[k]) say('raghu', RLINES[map[k]], { x: 110, y: 740, w: 600, near: true }); } else { const map = { voiceok: 'voiceok', missedD: 'missedD', updatefail: 'updatefail', popup: 'popup', popupok: 'popupok' }; dadiVoiceFor(map[k] || k); } },
     onDone: (ok, m, why) => onDone(ok, m, why, phone),
     onPension,
   });
   phone.el.style.left = '790px'; phone.el.style.top = '112px';
-  Motion.phoneIn(phone.el); Motion.pov(mode === 'raghu' ? '👂 THROUGH RAGHU KAKA’S EYES' : '👓 THROUGH DADI’S EYES');
+  Motion.phoneIn(phone.el);
   /* step-by-step "how to do it" under YOUR JOB; ticks itself off as the phone screen changes */
   const steps = phoneSteps(kind, target, cfg);
   const sl = h(`<div class="psteps">${steps.map((s, i) => `<div class="ps"><b>${i + 1}</b><span>${s.t}</span></div>`).join('')}</div>`);
@@ -187,7 +187,7 @@ function playArena(sc, { kind, target, glare = true, onDone, oneHand = false, wa
 function sBeDadi(retry = false) {
   setStage(3); const sc = scene('beDadi', 'WP_05_village_courtyard');
   HINTS.beDadi = 'You are Dadi now. Open the Phone app, find yourself and call. When something goes wrong, you get a Discovery Card. Find 3.';
-  personaStrip(sc, 'dadi'); hero(sc, 'CHR-D_08_phone_far_squint');
+  hero(sc, 'CHR-D_08_phone_far_squint');
   let go;
   const { phone } = playArena(sc, {
     kind: 'call', target: 'beta', minCards: 3, lpPity: true, goal: 'Call your grandchild (you!)',
@@ -264,25 +264,30 @@ function sBuild() {
 function sTest() {
   const sc = scene('test', 'WP_05_village_courtyard'); stepper(sc, 2, S.sprintLoop);
   HINTS.test = 'Play as Dadi again: call your grandchild. Did your change help?';
-  personaStrip(sc, 'dadi'); hero(sc, 'CHR-D_08_phone_far_squint');
+  hero(sc, 'CHR-D_08_phone_far_squint');
   nudge('Play as Dadi again. Did your <b>one change</b> help?');
+  let stop;
   const { phone } = playArena(sc, {
     kind: 'call', target: 'beta', goal: 'Call your grandchild (you!)', showCards: false, rightTitle: ' ', onDone: (ok, m) => {
       if (ok) { SFX.good(); addPoints(100, 'Dadi made the call'); dadiVoiceFor(S.cfg.speed ? 'photo' : 'success'); } else dadiVoiceFor('giveup');
-      setTimeout(() => sLog(m), 2200);
+      stop && stop.remove(); nudge(null);
+      /* no auto-jump: let Dadi finish, then the player moves on */
+      whenQuiet(() => { sc.appendChild(cta('SEE WHAT CHANGED', () => sLog(m), { ready: true })); nudge('Press <b>SEE WHAT CHANGED</b>.'); });
     },
   });
   setTimeout(() => dadiVoiceFor('start'), 400);
-  sc.appendChild(cta('STOP TEST', () => { phone.destroy(); sLog({ ...phone.metrics, success: false, time: (performance.now() - phone.metrics.t0) / 1000, patience: phone.patience, stopped: true }); }, { cls: 'main alt' }));
+  stop = cta('STOP TEST', () => { phone.destroy(); sLog({ ...phone.metrics, success: false, time: (performance.now() - phone.metrics.t0) / 1000, patience: phone.patience, stopped: true }); }, { cls: 'main alt' });
+  sc.appendChild(stop);
 }
+/* LEARN, screen 1 of 2: what changed? (the phone before/after, the numbers, and Dadi's reaction) */
 function sLog(m) {
   const sc = scene('log'); stepper(sc, 3, S.sprintLoop); const q = S.curQ; const prev = S.lastMetrics || S.baseline || { fails: 0, time: 0, success: false, wrong: 0, menus: 0, patience: 0 };
-  HINTS.log = 'Look at before → after. Did your ONE change help Dadi?';
-  sc.appendChild(h(`<div class="title" style="top:112px;font-size:44px">${q.q}</div>`));
+  HINTS.log = 'Compare before and after. Did your ONE change help Dadi?';
+  sc.appendChild(h(`<div class="title" style="top:112px;font-size:44px">What changed for Dadi?</div>`));
   /* before / after match cut (Will Vail, @alexeidelacuesta): the same phone as Dadi sees it, split by a seam you can drag */
   const chText = (S.curBuild && S.curBuild.changes && S.curBuild.changes.length) ? S.curBuild.changes.map(c => c.text).join(' · ') : 'nothing';
-  const cmp = h(`<div class="cmp" style="left:110px;top:200px"><div class="half before"></div><div class="half after"></div><div class="seam"><i>⇆</i></div><span class="lb l">BEFORE</span><span class="lb r">AFTER</span></div>`);
-  sc.appendChild(cmp); sc.appendChild(h(`<div class="cmpnote" style="left:110px;top:716px;width:320px">You changed: <b>${esc(chText)}</b></div>`));
+  const cmp = h(`<div class="cmp" style="left:180px;top:250px;transform:scale(.74)"><div class="half before"></div><div class="half after"></div><div class="seam"><i>⇆</i></div><span class="lb l">BEFORE</span><span class="lb r">AFTER</span></div>`);
+  sc.appendChild(cmp); sc.appendChild(h(`<div class="cmpnote" style="left:180px;top:858px;width:300px;text-align:center">You changed: <b>${esc(chText)}</b></div>`));
   Phone(cmp.querySelector('.before'), { cfg: S.preBuild || S.cfg, mode: 'dadi', x: 0, y: 0, glare: true, youName: S.name });
   Phone(cmp.querySelector('.after'), { cfg: S.cfg, mode: 'dadi', x: 0, y: 0, glare: true, youName: S.name });
   const setSeam = p => { p = clamp(p, 0, 100); cmp.querySelector('.after').style.clipPath = `inset(0 0 0 ${p}%)`; cmp.querySelector('.seam').style.left = p + '%'; };
@@ -292,8 +297,20 @@ function sLog(m) {
   cmp.addEventListener('pointermove', e => { if (!drag) return; const r = cmp.getBoundingClientRect(); setSeam((e.clientX - r.left) / r.width * 100); });
   const fmtT = x => x.success ? Math.round(x.time) + ' s' : 'gave up';
   const mets = [['MISSED TAPS', prev.fails, m.fails, m.fails < prev.fails ? 1 : m.fails > prev.fails ? -1 : 0], ['TIME TO CALL', fmtT(prev), fmtT(m), (m.success && !prev.success) || (m.success && prev.success && m.time < prev.time) ? 1 : (!m.success && prev.success) ? -1 : 0], ['PATIENCE LEFT', Math.round(prev.patience ?? 0), Math.round(m.patience ?? 0), (m.patience ?? 0) > (prev.patience ?? 0) ? 1 : (m.patience ?? 0) < (prev.patience ?? 0) ? -1 : 0]];
-  mets.forEach((x, i) => sc.appendChild(h(`<div class="metric ${x[3] < 0 ? 'bad' : x[3] === 0 ? 'same' : ''}" style="position:absolute;left:${490 + i * 450}px;top:210px;width:425px"><div class="k">${x[0]} <span class="arw">${x[3] > 0 ? '▲ better' : x[3] < 0 ? '▼ worse' : '= same'}</span></div><div class="v">${x[1]} → ${x[2]}</div></div>`)));
-  sc.appendChild(h(`<div style="position:absolute;left:490px;top:360px;font-weight:700;font-size:30px">Did your change help Dadi?</div>`));
+  mets.forEach((x, i) => sc.appendChild(h(`<div class="metric ${x[3] < 0 ? 'bad' : x[3] === 0 ? 'same' : ''}" style="position:absolute;left:620px;top:${250 + i * 140}px;width:520px"><div class="k">${x[0]} <span class="arw">${x[3] > 0 ? '▲ better' : x[3] < 0 ? '▼ worse' : '= same'}</span></div><div class="v">${x[1]} → ${x[2]}</div></div>`)));
+  sc.appendChild(h(`<img class="hero" src="${A(m.success ? 'CHR-D_05_laughing' : 'CHR-D_04_puzzled')}" alt="" style="left:1260px;bottom:150px;height:480px">`));
+  Motion.rows($$('.metric', sc), .15);
+  setTimeout(() => say('dadi', m.success ? DLINES.better : DLINES.giveup, { w: 560, near: true }), 900);
+  nudge('Drag the line to compare. Then press <b>NEXT</b>.');
+  const nx = cta('NEXT →', () => sLogAsk(m, prev), { off: true }); sc.appendChild(nx);
+  whenQuiet(() => nx.setOff(false), 200);
+}
+/* LEARN, screen 2 of 2: just the question and its answers */
+function sLogAsk(m, prev) {
+  const sc = scene('log'); stepper(sc, 3, S.sprintLoop); const q = S.curQ;
+  HINTS.log = 'Did your ONE change help Dadi? Keep it, undo it, or keep it and fix more next round.';
+  sc.appendChild(h(`<div class="title" style="top:170px">Did your change help Dadi?</div>`));
+  sc.appendChild(h(`<div class="lead" style="top:252px">You tested: ${esc(q.q)}</div>`));
   const ans = [['A', 'Yes! Keep it'], ['B', 'No. Undo it'], ['C', 'A bit. Keep it, she needs more']]; let pick = null;
   const go = cta(S.sprintLoop < 3 ? 'NEXT ROUND' : 'DADI’S DAY', () => {
     if (pick === 'B') { S.cfg = S.preBuild; }
@@ -301,9 +318,8 @@ function sLog(m) {
     S.answeredQ.push(q.id); S.lastMetrics = m;
     if (S.sprintLoop < 3) { S.sprintLoop++; sAsk(); } else Motion.shrinkOut(sDayIntro, '3 rounds saved to your design log');
   }, { off: true, offMsg: 'Pick an answer first' });
-  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${490 + (i % 2) * 675}px;top:${420 + Math.floor(i / 2) * 150}px;width:650px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
-    b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; SFX.ui(); go.setOff(false); }; sc.appendChild(b); });
-  Motion.rows($$('.metric', sc), .15); nudge('Look at <b>before → after</b>. Did it help? Tap an answer.'); next($('.mcq', sc));
-  if (m.success) say('dadi', DLINES.better, { x: 1165, y: 590, w: 650, ms: 5000 });
+  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:460px;top:${360 + i * 140}px;width:1000px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+    b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; SFX.ui(); go.setOff(false); nudge('Press <b>' + (S.sprintLoop < 3 ? 'NEXT ROUND' : 'DADI’S DAY') + '</b>.'); }; sc.appendChild(b); });
+  nudge('Tap <b>one</b> answer.'); next($('.mcq', sc));
   sc.appendChild(go);
 }
