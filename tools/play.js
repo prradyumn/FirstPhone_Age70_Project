@@ -1,7 +1,8 @@
 const { chromium } = require('playwright');
 require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive: true });
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+  /* the game's Stage 3 is a three.js world, so headless Chrome needs software WebGL */
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   await p.route('**/gsap.min.js', r => r.fulfill({ path: require('path').join(__dirname,'node_modules/gsap/dist/gsap.min.js'), contentType: 'application/javascript' }));
   await p.route('**fonts.googleapis.com/**', r => r.abort());
@@ -13,6 +14,7 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   const skipCard = async () => { await W(700); for (let q=0;q<3;q++){ const c = await p.locator('.coach .skip').count(); if (!c) break; await p.locator('.coach .skip').first().click({force:true, timeout:2000}).catch(()=>{}); await W(300);}  const has = await p.evaluate(() => [...document.querySelectorAll('#stage > div')].some(d => d.style.zIndex === '95')); if (has) { await p.evaluate(() => [...document.querySelectorAll('#stage > div')].find(d => d.style.zIndex === '95').click()); await W(800); } };
   /* buttons now appear only when they can be pressed (often after a line of dialogue), so wait for them */
   const cta = async (label) => {
+    if (await p.locator('.coach .skip').count()) { await p.locator('.coach .skip').first().click({ force: true, timeout: 2000 }).catch(() => {}); await W(400); }
     await p.waitForFunction(l => [...document.querySelectorAll('#scene .cta')].some(c => !c.classList.contains('off') && (!l || c.textContent.includes(l))), label || '', { timeout: 40000 }).catch(() => {});
     const loc = label ? p.locator('#scene .cta:not(.off)', { hasText: label }) : p.locator('#scene .cta:not(.off)').last(); await loc.first().click({ force: true }); await W(500); await skipCard(); };
   const has = label => p.locator('#scene .cta:not(.off)', { hasText: label }).count();
@@ -25,15 +27,21 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   await p.locator('#scene .mcq').nth(1).click(); await cta('PIN MY GUESS'); await skipCard(); log('scene', await scene());
   await W(600); await skipCard(); await shot('setup');
   await p.locator('#scene [data-id="games"]').click(); await W(300); await cta('NEXT'); await W(400); await skipCard(); await cta('DONE'); await W(1800); await skipCard();
-  log('scene', await scene()); await cta('PICK UP THE PHONE'); await W(1000); await shot('bedadi_start');
-  // be dadi loop until 3 cards & call
+  // Stage 3 in the 3D world: Dadi's four needs (tour) → walk to the gift → play as Dadi → lanterns
+  await waitScene('beDadiIntro', 60000); await skipCard(); log('scene', await scene());
+  for (let i = 0; i < 4; i++) { await cta(i < 3 ? 'NEXT' : 'GO TO MY PHONE'); await W(600); if (i === 0) await shot('world_need'); }
+  await waitScene('beDadi'); await W(3000); await shot('world_walk');
+  const xy = await p.evaluate(() => { const W = window.__W, v = W.hotspots[0].group.position.clone().project(W.camera), r = document.getElementById('world').getBoundingClientRect(); return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height }; });
+  await p.mouse.click(xy.x, xy.y);
+  await p.waitForSelector('#scene .phone', { timeout: 40000 }); await W(1500); await skipCard(); await shot('bedadi_start');
   for (let k = 0; k < 40; k++) {
-    const st = await p.evaluate(() => ({ cards: window.__G.S.cards.length, off: document.querySelector('#scene .cta.main')?.classList.contains('off') }));
-    if (st.cards >= 3 && !st.off) break;
+    const st = await p.evaluate(() => ({ cards: window.__G.S.cards.length, off: [...document.querySelectorAll('#scene .cta')].find(c => c.textContent.includes('START FIXING'))?.classList.contains('off') }));
+    if (st.cards >= 3 && st.off === false) break;
     const again = p.locator('#again'); if (await again.count()) { await again.click(); await W(1200); }
     if (!(await tap('[data-act="contact:beta"]'))) if (!(await tap('[data-act^="call:beta"]'))) if (!(await tap('.lpmenu', 400))) await tap('[data-act="app:phone"]');
   }
-  log('cards', await p.evaluate(() => window.__G.S.cards)); await shot('bedadi_cards'); await cta('START FIXING'); await W(500); log('scene', await scene());
+  log('cards', await p.evaluate(() => window.__G.S.cards)); await shot('bedadi_cards'); await cta('START FIXING'); await W(1500); await shot('lanterns');
+  await cta('SEE MY CARDS'); await waitScene('unlock'); await W(800); log('scene', await scene());
   await shot('unlock'); await cta('START FIXING'); await skipCard();
   for (let loop = 1; loop <= 3; loop++) {
     await W(600); await p.locator('#scene .mcq').first().click(); await cta('BUILD IT'); await W(600);
@@ -76,12 +84,15 @@ require('fs').mkdirSync(require('path').join(__dirname, '../shots'), { recursive
   await cta('TEST AS RAGHU'); await W(1500);
   await raghuRound(false); await cta('NAME YOUR IDEA'); await W(600);
   await p.locator('#scene .mcq').first().click(); await cta('THAT’S MY IDEA'); await waitScene('call'); await skipCard(); log('scene', await scene());
-  await p.locator('#ansD').click({ force: true }); await W(1500); await shot('call'); await cta('ONE LAST CHECK'); await W(1500);
-  const fr = p.frames().find(f => f.url().includes('cfu.html'));
-  for (const q of await fr.evaluate(() => SKAI_CFU.data.questions)) { const r = q.type === 'mcq' ? q.correct : q.type === 'match' ? Object.fromEntries(q.cards.map((c, i) => [i, c.target])) : q.items.map((_, i) => i); await fr.evaluate(r => SKAI_CFU.answer(r), r); await W(250); await fr.evaluate(() => SKAI_CFU.next()); await W(250); }
-  await W(600); await shot('cfu_done'); await p.click('#cfuDone'); log('CFU', JSON.stringify(await p.evaluate(() => window.__G.S.ev.cfu && window.__G.S.ev.cfu.score))); await W(1800); await shot('results');
+  await p.locator('#ansD').click({ force: true }); await W(1500); await shot('call'); await cta('SEE MY RESULTS'); await W(1800); await shot('results');
   const ev = await p.evaluate(() => window.__G.S.ev); console.log(JSON.stringify(ev).slice(0, 1500));
   console.log('POINTS', await p.evaluate(() => window.__G.S.points));
+  // the last screen's Next opens cfu.html (SKAI CFU): answer the 9 questions there
+  await cta('Next'); await p.waitForURL(/cfu\.html/, { timeout: 15000 }); await W(800); await shot('cfu_q1');
+  const cfu = await p.evaluate(() => JSON.parse(document.getElementById('cfu-data').textContent));
+  for (const q of cfu.questions) { await p.click(`#options .opt[data-letter="${q.correct}"]`); await W(150); await p.click('#nextBtn'); await W(200); }
+  await W(500); await shot('cfu_result');
+  console.log('CFU', await p.textContent('#score'), '|', (await p.textContent('#skillRows')).replace(/\s+/g, ' ').trim());
   console.log('ERRORS', JSON.stringify(errs));
   await b.close();
 })().catch(e => { console.error('FAIL', e.message.split('\n').slice(0, 14).join(' | ')); process.exit(1); });

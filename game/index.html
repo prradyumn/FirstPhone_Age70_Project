@@ -8,8 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="world.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
+<!-- the 3D world sits behind the scaled 1920×1080 UI stage -->
+<canvas id="world"></canvas>
 <div id="viewport">
   <div id="stage">
     <div id="bg"></div><div id="bgTint"></div>
@@ -21,6 +30,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="game.js"></script>
+<!-- the classic game's logic (phone simulator, rules, all stage screens) without its boot -->
+<script src="world-core.js"></script>
+<script type="module" src="world/main.js"></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ function taskStrip(sc, cur) {
 function quickBuild(title, keys, onDone, sub, backScene, suggest) {
   const sc = scene('quick'); const cfg = S.cfg; const pre = clone(cfg);
   HINTS.quick = suggest ? 'Try the suggested tools first. Make sure you don’t break what already works.' : 'Fix what stops her, without breaking what already works.';
+  hero(sc, S.stage >= 7 ? 'CHR-R_02_cheerful_grin' : 'CHR-D_02_warm_smile', { x: 200, b: 150, h: 400 });
   sc.appendChild(h(`<div class="qbubble" style="left:110px;top:200px;width:590px"><small>GET THE PHONE READY</small><div class="q">${title.replace(/^Get ready: /, '')}</div>${sub ? `<div class="from" style="font-size:23px;line-height:1.35">${sub}</div>` : ''}</div>`));
   let phone; const redraw = () => { phone && phone.destroy(); $$('.phone', sc).forEach(p => p.remove()); phone = Phone(sc, { cfg, mode: 'player', x: 755, y: 130, youName: S.name, speedTo: S.stage >= 7 ? 'mohan' : 'beta' }); phone.el.style.transform = 'scale(.98)'; phone.el.style.transformOrigin = 'top left'; };
   const right = h(`<div class="panel" style="left:1180px;top:200px;width:660px"></div>`); sc.appendChild(right);
@@ -41,8 +42,8 @@ function sDayIntro() {
   HINTS.dayIntro = 'Each job adds one new thing from Dadi’s real day. After each job, we check the earlier jobs still work.';
   sc.appendChild(h(`<div class="title" style="top:150px">Real life is harder than one call</div>`));
   sc.appendChild(h(`<div class="lead" style="top:232px">4 jobs from Dadi’s day. After each job, we check the earlier jobs <b>still work</b>.</div>`));
-  const row = h(`<div style="position:absolute;left:270px;top:330px;width:1380px;display:flex;gap:20px"></div>`);
-  DAY.forEach((d, i) => row.appendChild(h(`<div style="flex:1;background:#fff;border:4px solid var(--purple);border-radius:24px;padding:16px;text-align:center"><img src="${A(d.img)}" style="height:240px"><div style="font-weight:700;font-size:30px">${i + 1}. ${d.title}</div><div style="font-family:Inter;font-weight:600;font-size:21px;color:var(--dgray);line-height:1.3">${d.cond}</div></div>`)));
+  const row = h(`<div style="position:absolute;left:150px;top:310px;width:1620px;display:flex;gap:24px"></div>`);
+  DAY.forEach((d, i) => row.appendChild(h(`<div style="flex:1;background:#fff;border:4px solid var(--purple);border-radius:24px;padding:16px;text-align:center"><img src="${A(d.img)}" style="height:330px"><div style="font-weight:700;font-size:30px">${i + 1}. ${d.title}</div><div style="font-family:Inter;font-weight:600;font-size:21px;color:var(--dgray);line-height:1.3">${d.cond}</div></div>`)));
   sc.appendChild(row);
   Motion.rows([...row.children], .3); nudge('Meet her 4 jobs. Press <b>START HER DAY</b>.');
   sc.appendChild(cta('START HER DAY', () => sDayPrep(0), { ready: true }));
@@ -120,15 +121,14 @@ const STD = [
 function sStandard() {
   if (gate(6, sStandard)) return;
   setStage(6); const sc = scene('standard'); HINTS.standard = 'Pick the jobs that MATTER to Dadi, not the easy ones. What must she do alone?';
-  sc.appendChild(h(`<div class="title" style="top:160px;font-size:54px">What must Dadi do ALL BY HERSELF?</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:242px"><b>You</b> decide when the phone is ready. Tap every job she <b>must</b> do alone.</div>`));
+  choiceScreen(sc, { img: 'CHR-D_02_warm_smile', imgH: 560, title: 'What must Dadi do ALL BY HERSELF?', lead: '<b>You</b> decide when the phone is ready. Tap every job she <b>must</b> do alone.' });
   const sel = new Set();
   const go = cta('CHECK MY PHONE', () => {
     const tiles = [...sel].map(i => STD[i]);
     if (!tiles.some(t => t[0] === 'call')) { say('dadi', DLINES.flag, { x: 560, y: 760 }); modal('Dadi has a question', `<p>“Beta, if I can’t call you, what is this phone for?”</p><p>Your list is missing the call to her grandchild.</p>`, [['ADD THE CALL', () => { closeModal(); }], ['KEEP MY LIST', () => { closeModal(); S.stdFlagged = true; sCheck([...sel]); }]], 'DADI NOTICED'); return; }
     sCheck([...sel]);
   }, { off: true, offMsg: 'Pick at least one job' });
-  STD.forEach((t, i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${350 + Math.floor(i / 2) * 140}px;width:728px;min-height:112px"><span class="lt"> </span><span class="tx">${t[1]}<br><span style="color:var(--teal);font-size:24px">${t[2]}</span></span></button>`);
+  STD.forEach((t, i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 1260 : 700}px;top:${340 + Math.floor(i / 2) * 140}px;width:540px;min-height:118px"><span class="lt"> </span><span class="tx">${t[1]}<br><span style="color:var(--teal);font-size:24px">${t[2]}</span></span></button>`);
     b.onclick = () => { if (sel.has(i)) { sel.delete(i); b.classList.remove('sel'); b.querySelector('.lt').textContent = ' '; } else { sel.add(i); b.classList.add('sel'); b.querySelector('.lt').textContent = '✓'; } SFX.ui(); go.setOff(!sel.size); if (sel.size) nudge('Tap more if she needs them. Then <b>CHECK MY PHONE</b>.'); }; sc.appendChild(b); });
   nudge('Tap every job Dadi <b>must</b> do alone.'); next($('.mcq', sc));
   sc.appendChild(go);
@@ -220,10 +220,10 @@ function sRaghuResult(res) {
 }
 function sPrinciple() {
   setStage(7); setHint(false); const sc = scene('principle');
-  sc.appendChild(h(`<div class="title" style="top:130px;font-size:50px">What big idea did you learn?</div>`));
-  sc.appendChild(h(`<div class="qbubble" style="left:220px;top:215px;width:1480px;display:flex;gap:40px"><div style="flex:1"><small>FEATURE</small><div class="q" style="font-size:27px">One button, like a photo button.</div></div><div style="flex:1"><small>IDEA</small><div class="q" style="font-size:27px">WHY it works. A good idea helps <b>both</b> Dadi and Raghu Kaka.</div></div></div>`));
+  choiceScreen(sc, { img: 'CHR-R_05_delighted_laugh', imgH: 560, title: 'What big idea did you learn?' });
+  sc.appendChild(h(`<div class="qbubble" style="left:700px;top:240px;width:1100px;display:flex;gap:40px"><div style="flex:1"><small>FEATURE</small><div class="q" style="font-size:27px">One button, like a photo button.</div></div><div style="flex:1"><small>IDEA</small><div class="q" style="font-size:27px">WHY it works. A good idea helps <b>both</b> Dadi and Raghu Kaka.</div></div></div>`));
   const opts = [['A', 'Show, don’t write: use pictures, not words', true], ['B', 'Hindi words', false], ['C', 'Make the most important job one BIG button', true], ['D', 'A photo button', false]];
-  let pick = null, warned = false; const inp = h(`<input class="txt" placeholder="✎  Or write your own idea…" style="position:absolute;left:220px;top:740px;width:1480px">`);
+  let pick = null, warned = false; const inp = h(`<input class="txt" placeholder="✎  Or write your own idea…" style="position:absolute;left:700px;top:720px;width:1100px">`);
   const go = cta('THAT’S MY IDEA', () => {
     const own = inp.value.trim(); const o = opts.find(x => x[0] === pick); const isP = own ? null : !!(o && o[2]);
     if (!own && o && !o[2] && !warned) { warned = true; modal('That’s a feature', `<p>“${o[1]}” is one button. <b>Why</b> did it help? Pick the idea that works for Dadi AND Raghu Kaka.</p>`, [['THINK AGAIN', closeModal]], 'ONE MORE THINK'); return; }
@@ -231,7 +231,7 @@ function sPrinciple() {
     $$('#scene .cta').forEach(c => c.remove()); nudge(null);
     say('raghu', RLINES.end, { x: 560, y: 790 }); whenQuiet(() => Motion.shrinkOut(sCall, 'Your big idea is saved'), 600);
   }, { off: true, offMsg: 'Pick or write an idea' });
-  opts.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${400 + Math.floor(i / 2) * 160}px;width:728px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+  opts.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 1260 : 700}px;top:${410 + Math.floor(i / 2) * 150}px;width:540px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; inp.value = ''; SFX.ui(); go.setOff(false); }; sc.appendChild(b); });
   inp.oninput = () => { if (inp.value.trim()) { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); pick = null; go.setOff(false); } };
   nudge('Tap the <b>idea</b> (the WHY), not just a button.'); next($('.mcq', sc));
@@ -243,38 +243,29 @@ function sCall() {
   setStage(8); setHint(true); const sc = scene('call', 'WP_03_diwali'); HINTS.call = 'Your phone is ringing!';
   const ph = h(`<div class="phone ring" style="left:765px;top:150px;transform:scale(.92);transform-origin:top left"><div class="scr" style="background:linear-gradient(#2b1544,#5b2e85)"><div class="incoming" style="background:transparent"><img class="ph" src="${A('CHR-A_01_dadi')}"><div class="nm">Dadi ❤</div><div style="opacity:.8">Video call…</div><div class="bigans" id="ansD">☎ ANSWER</div></div></div></div>`);
   sc.appendChild(ph); const rt = setInterval(() => SFX.ring(), 1500); SFX.ring();
-  sc.appendChild(h(`<div style="position:absolute;left:150px;top:380px;width:520px;font-weight:600;font-size:30px;line-height:1.35">Diwali night, in the city.<br>Your phone is ringing…<br><span style="color:var(--teal)">Nobody helped her dial.</span></div>`));
+  sc.appendChild(h(`<img class="hero" src="${A('CHR-A_03_student')}" alt="" style="right:150px;bottom:150px;height:560px">`));
+  sc.appendChild(h(`<div style="position:absolute;left:150px;top:360px;width:560px;font-weight:700;font-size:40px;line-height:1.3">Diwali night, in the city.<br>Your phone is ringing…<br><span style="color:var(--teal)">Nobody helped her dial.</span></div>`));
   nudge('Your phone is ringing! Tap <b>ANSWER</b>.'); setTimeout(() => point(ph.querySelector('#ansD')), 1500);
   ph.querySelector('#ansD').onclick = () => { nudge('');
     clearInterval(rt); ph.classList.remove('ring'); SFX.good(); confetti(120);
     ph.querySelector('.scr').innerHTML = `<div style="position:absolute;inset:0;background:url(${A('WP_03_diwali')}) center/cover"></div><img src="${A('CHR-D_07_phone_call')}" style="position:absolute;left:30px;bottom:44px;height:620px"><div style="position:absolute;left:0;right:0;bottom:60px;text-align:center"><span style="background:rgba(0,0,0,.55);color:#fff;border-radius:20px;padding:8px 20px;font-family:Inter;font-weight:800">Dadi · 00:0${1}</span></div>`;
     say('dadi', DLINES.final.replace('Beta', S.name && S.name !== 'Beta' ? S.name : 'Beta'), { x: 1160, y: 400, w: 640, hold: true, vo: 'final' });
-    sc.appendChild(cta('ONE LAST CHECK', sCFU));
-    nudge('Dadi called you! One last quick check. Press <b>ONE LAST CHECK</b>.');
+    /* the button comes after Dadi has finished speaking */
+    whenQuiet(() => { sc.appendChild(cta('SEE MY RESULTS', sResults, { ready: true })); nudge('Dadi called you all by herself! Press <b>SEE MY RESULTS</b>.'); }, 400);
   };
 }
-/* ---------------- END-OF-MISSION CHECK (CFU) ----------------
-   cfu.html is built from tools/cfu/cfu-data.json with the SKAI CFU template. It sits outside the
-   scaled stage (full window) so its text keeps its real size, and reports back by postMessage. */
-function sCFU() {
-  setStage(8); scene('cfu'); HINTS.cfu = 'Answer each question. Your first answer is the one that counts.';
-  const frame = h(`<iframe id="cfuFrame" src="cfu.html" title="Check your understanding"></iframe>`);
-  const done = h(`<button id="cfuDone" type="button">SEE MY RESULTS →</button>`);
-  document.body.append(frame, done);
-  const onMsg = e => { const d = e.data; if (e.source !== frame.contentWindow || !d || d.type !== 'skai-cfu-complete') return; S.ev.cfu = d.payload; done.classList.add('on'); SFX.good(); };
-  addEventListener('message', onMsg);
-  done.onclick = () => { removeEventListener('message', onMsg); SFX.ui(); sResults(); };
-}
 function sResults() {
-  setStage(8); const sc = scene('results'); HINTS.results = 'Copy your design log to share it with your teacher.';
+  setStage(8); const sc = scene('results'); HINTS.results = 'Press Next for the end-of-mission check. You can copy your design log for your teacher first.';
   sc.appendChild(h(`<div style="position:absolute;left:150px;top:140px;width:760px;height:730px;background:var(--purple);border:6px solid #fff;border-radius:32px;text-align:center;color:#fff;padding:26px">
     <img src="${A('KEY_02_badge')}" style="height:380px"><div style="font-weight:700;font-size:44px;color:var(--yellow);margin-top:6px">★ ${S.points.toLocaleString('en-IN')} points</div>
     <div style="font-weight:500;font-size:26px;line-height:1.38;margin-top:14px">You designed for someone whose life is very different from yours, and you tested it from inside her day.</div></div>`));
   const ev = S.ev; const qs = ev.sprint.map(s => s.question.replace(/^Will /, '').replace(/\?$/, '')).slice(0, 3);
-  const log = [['PROBLEMS YOU FOUND', `${S.cards.length} Discovery Cards · ${[...new Set(S.cards.map(c => CARDS[c].ctx))].join(', ')}`], ['QUESTIONS YOU TESTED', qs.join(' · ') || '—'], ['YOUR “READY” LIST', ev.standard ? `${ev.standard.tiles.length} jobs she must do alone · ${ev.standard.decision === 'ship' ? 'all passed' : 'sent with some problems'}` : '—'], ['FOR RAGHU KAKA', `${ev.raghu.loops.reduce((n, l) => n + (l.changes || []).length, 0)} changes, each linked to his needs`], ['YOUR BIG IDEA', ev.raghu.principle ? ev.raghu.principle.text : '—'], ...(ev.cfu ? [['QUICK CHECK', `${ev.cfu.score.correct} of ${ev.cfu.score.total} right on your first try`]] : [])];
+  const log = [['PROBLEMS YOU FOUND', `${S.cards.length} Discovery Cards · ${[...new Set(S.cards.map(c => CARDS[c].ctx))].join(', ')}`], ['QUESTIONS YOU TESTED', qs.join(' · ') || '—'], ['YOUR “READY” LIST', ev.standard ? `${ev.standard.tiles.length} jobs she must do alone · ${ev.standard.decision === 'ship' ? 'all passed' : 'sent with some problems'}` : '—'], ['FOR RAGHU KAKA', `${ev.raghu.loops.reduce((n, l) => n + (l.changes || []).length, 0)} changes, each linked to his needs`], ['YOUR BIG IDEA', ev.raghu.principle ? ev.raghu.principle.text : '—']];
   sc.appendChild(h(`<div class="panel" style="left:980px;top:140px;width:840px;height:730px"><h4>YOUR DESIGN LOG</h4>${log.map(([k, v]) => `<div style="margin-bottom:${log.length > 5 ? 12 : 20}px"><div style="font-weight:600;font-size:17px;color:var(--teal);letter-spacing:.5px">${k}</div><div style="font-weight:500;font-size:25px;line-height:1.3">${esc(v)}</div></div>`).join('')}</div>`));
   S.ev.points = S.points; S.ev.finished = new Date().toISOString();
-  Motion.drop($('img', sc), .2); nudge('Copy your design log to share it with your teacher.');
-  sc.appendChild(cta('COPY DESIGN LOG', async () => { const txt = JSON.stringify(S.ev, null, 2); try { await navigator.clipboard.writeText(txt); toast('✔', 'Design log copied. Paste it for your teacher.'); } catch (e) { modal('Your design log', `<textarea style="width:100%;height:420px;font-family:monospace;font-size:14px;border-radius:12px;padding:12px">${esc(txt)}</textarea>`, [['CLOSE', closeModal]]); } }, { ready: true, style: 'left:700px;top:935px' }));
-  sc.appendChild(cta('PLAY AGAIN', () => location.reload(), { cls: 'ghost', style: 'left:1230px;top:935px' }));
+  Motion.drop($('img', sc), .2);
+  /* SKAI CFU: the last screen's Next opens cfu.html (the end-of-mission check). Copy log stays as the quieter choice. */
+  sc.appendChild(cta('COPY DESIGN LOG', async () => { const txt = JSON.stringify(S.ev, null, 2); try { await navigator.clipboard.writeText(txt); toast('✔', 'Design log copied. Paste it for your teacher.'); } catch (e) { modal('Your design log', `<textarea style="width:100%;height:420px;font-family:monospace;font-size:14px;border-radius:12px;padding:12px">${esc(txt)}</textarea>`, [['CLOSE', closeModal]]); } }, { cls: 'ghost', style: 'left:700px;top:935px' }));
+  sc.appendChild(cta('Next', () => { window.location.href = 'cfu.html'; }, { ready: true, style: 'left:1230px;top:935px' }));
+  nudge('Press <b>Next</b> for a quick check of what you learned.');
 }

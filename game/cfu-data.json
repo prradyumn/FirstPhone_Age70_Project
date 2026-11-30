@@ -1,0 +1,108 @@
+{
+  "grade": "G6",
+  "mission": "First Phone, Age 70",
+  "mode": "self",
+  "skills": ["Empathy & perspective-taking", "Agency and self-direction", "Creative thinking"],
+  "back_link": "index.html",
+  "questions": [
+    {
+      "q": 1,
+      "skill": "Empathy & perspective-taking",
+      "question": "As Dadi, you tap the Phone app and nothing happens. What is the real problem?",
+      "options": ["Dadi pressed it wrong", "Dry fingers miss small buttons", "The phone is broken", "Dadi tapped too slowly"],
+      "correct": "B",
+      "feedback": "Her dry, work-rough fingers do not register well on small buttons. The problem is the design, never Dadi.",
+      "skill_meaning": "Designs Dadi's phone from inside her eyes, hands, language and place, a life very different from theirs.",
+      "difficulty": "Easy",
+      "review_notes": ""
+    },
+    {
+      "q": 2,
+      "skill": "Empathy & perspective-taking",
+      "question": "Dadi's glasses are on the shelf, and she works in the bright courtyard. Which home screen suits her?",
+      "options": ["Small icons, many apps", "Pretty wallpaper, small text", "Logos, quick press time", "Big icons, bold colours"],
+      "correct": "D",
+      "feedback": "Big icons help without her glasses, and bold colours stay clear in strong sun.",
+      "skill_meaning": "Designs Dadi's phone from inside her eyes, hands, language and place, a life very different from theirs.",
+      "difficulty": "Medium",
+      "review_notes": ""
+    },
+    {
+      "q": 3,
+      "skill": "Empathy & perspective-taking",
+      "question": "Your first setup feels easy to you. Why is that NOT proof it works for Dadi?",
+      "options": ["Dadi learns new things slower than you", "Your phone was already set up well", "You tested it with your eyes and hands", "Dadi uses her phone less than you"],
+      "correct": "C",
+      "feedback": "Her eyes, hands, language and place differ from yours, so only testing as Dadi shows what she meets.",
+      "skill_meaning": "Designs Dadi's phone from inside her eyes, hands, language and place, a life very different from theirs.",
+      "difficulty": "Hard",
+      "review_notes": ""
+    },
+    {
+      "q": 4,
+      "skill": "Agency and self-direction",
+      "question": "Before the phone ships, you pick the jobs Dadi must do alone. Which job must be on your list?",
+      "options": ["Call her grandchild", "Change her wallpaper", "Play a phone game", "Read the news"],
+      "correct": "A",
+      "feedback": "Calling you is why she wants the phone. A standard without it misses her real need.",
+      "skill_meaning": "Sets their own 'good enough' for the phone from Dadi's real day, not from points.",
+      "difficulty": "Easy",
+      "review_notes": ""
+    },
+    {
+      "q": 5,
+      "skill": "Agency and self-direction",
+      "question": "Your phone passes 'call grandchild' only indoors. Dadi calls from the sunny field. Is it good enough?",
+      "options": ["Yes, it passed one test", "No, test it in the sun", "Yes, the sun rarely matters", "No, use a brighter wallpaper"],
+      "correct": "B",
+      "feedback": "Good enough comes from her real day, so test the call where she really uses it.",
+      "skill_meaning": "Sets their own 'good enough' for the phone from Dadi's real day, not from points.",
+      "difficulty": "Medium",
+      "review_notes": ""
+    },
+    {
+      "q": 6,
+      "skill": "Agency and self-direction",
+      "question": "Your phone scores many points, but Dadi still CANNOT answer a video call with one hand. Do you ship?",
+      "options": ["Yes, the points are high", "Yes, she can learn it later", "No, change everything at once", "No, fix it, then check again"],
+      "correct": "D",
+      "feedback": "Points are not the standard; her real day is. Fix the failing job, then recheck the jobs that worked.",
+      "skill_meaning": "Sets their own 'good enough' for the phone from Dadi's real day, not from points.",
+      "difficulty": "Hard",
+      "review_notes": ""
+    },
+    {
+      "q": 7,
+      "skill": "Creative thinking",
+      "question": "Hindi labels helped Dadi. Raghu Kaka CANNOT read any script. What do you carry over to his phone?",
+      "options": ["Hindi labels, same as Dadi", "English labels instead", "Pictures instead of words", "Smaller text labels"],
+      "correct": "C",
+      "feedback": "Raghu Kaka reads no letters at all, so pictures carry the meaning where words fail.",
+      "skill_meaning": "Carries an idea, not just a feature, from Dadi's phone to Raghu Kaka's very different life.",
+      "difficulty": "Easy",
+      "review_notes": ""
+    },
+    {
+      "q": 8,
+      "skill": "Creative thinking",
+      "question": "Which of these is an idea, NOT just a feature, from Dadi's phone?",
+      "options": ["Show, don't write", "A photo call button", "Hindi words", "A big voice button"],
+      "correct": "A",
+      "feedback": "A feature is one button. 'Show, don't write' is why it works, so it helps Raghu Kaka too.",
+      "skill_meaning": "Carries an idea, not just a feature, from Dadi's phone to Raghu Kaka's very different life.",
+      "difficulty": "Medium",
+      "review_notes": ""
+    },
+    {
+      "q": 9,
+      "skill": "Creative thinking",
+      "question": "Kamla Ben carries water pots, so her hands are busy when calls come. Which idea carries over?",
+      "options": ["Hindi words on every app", "One big tap to answer", "Copy Raghu Kaka's phone exactly", "Swipe up to answer calls"],
+      "correct": "B",
+      "feedback": "The idea is the most important job as one big tap. It fits any busy hands, not only Raghu Kaka's.",
+      "skill_meaning": "Carries an idea, not just a feature, from Dadi's phone to Raghu Kaka's very different life.",
+      "difficulty": "Hard",
+      "review_notes": "Kamla Ben is one of Dadi's contacts in the game; carrying water pots is a new situation (a transfer case), not shown in the game."
+    }
+  ]
+}

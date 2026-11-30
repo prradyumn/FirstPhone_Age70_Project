@@ -351,7 +351,7 @@ function showInfo() {
 /* no blurred photo behind screens any more: a clean background, so only the character, the dialogue and the action show */
 function setBG(wall) { const bg = $('#bg'); bg.classList.remove('on'); }
 function scene(name, wall) {
-  S.scene = name; closeModal(); S.build = null; sayReset(); $$('.cmoment,.pov').forEach(x => x.remove()); if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
+  S.scene = name; closeModal(); S.build = null; sayReset(); if (typeof G !== 'undefined') { G.idleHook = null; G.idle = 0; } $$('.hintpop').forEach(x => x.remove()); $$('.cmoment,.pov').forEach(x => x.remove()); if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
   $$('#cfuFrame,#cfuDone').forEach(x => x.remove()); const sc = $('#scene'); sc.innerHTML = ''; sc.className = ''; setBG(wall); $$('.nudge').forEach(n => n.remove());
   requestAnimationFrame(() => Motion.sceneIn(sc)); next(null); clearPoint(); objective(objFor(name));
   return sc;

@@ -46,7 +46,7 @@ const Motion = (() => {
       <div style="position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(34,211,238,.12);right:-120px;top:-160px" class="rg"></div>
       <div style="color:#fff;width:720px"><div class="sn" style="font-weight:700;font-size:30px;letter-spacing:3px;color:#22D3EE">STAGE ${n} OF 8</div>
       <div class="st" style="font-weight:700;font-size:110px;line-height:1.02;margin:8px 0 16px">${t}</div><div class="ss" style="font-weight:600;font-size:34px;opacity:.92">${sub}</div>
-      <div class="bar" style="margin-top:34px;height:10px;width:520px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:${n / 8 * 100}%;background:#22D3EE;border-radius:6px"></i></div></div>
+      <div class="mline">🎯 Mission: set up Dadi’s phone so she can call you all by herself</div><div class="bar" style="margin-top:24px;height:10px;width:520px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:${n / 8 * 100}%;background:#22D3EE;border-radius:6px"></i></div></div>
       <img src="${A(img)}" class="si" style="width:560px;border-radius:32px;border:8px solid #fff;box-shadow:0 30px 60px rgba(0,0,0,.35)"></div>`);
     $('#stage').appendChild(ov); SFX.ui();
     /* the next stage is built under the card; if the card is tapped away early, still build it (never a dead end) */

@@ -126,8 +126,10 @@ function wFindPhone() {
   giftH.setActive(true);
   nudge('Your new phone is in the <b>gift box</b>. <b>Tap the box</b> to walk there.');
   let walked = false; W.onWalk = (p, hs) => { if (walked) return; walked = true; clearPoint(); if (!hs) nudge('Good! Now <b>tap the gift box</b> on the cot.'); };
-  setTimeout(() => { if (walked || S.scene !== 'beDadi' || !giftH.enabled) return; const s = toStage(SPOTS.gift.clone().add(V(0, .2, 0)));
-    const a = h(`<div class="w-anchor" style="left:${s.x - 70}px;top:${s.y - 60}px"></div>`); sc.appendChild(a); point(a); }, 3500);
+  /* the shared idle system points the hand at the gift (wherever the camera has moved it on screen) */
+  const anchor = h(`<div class="w-anchor"></div>`); sc.appendChild(anchor);
+  G.idleHook = () => { if (!giftH.enabled) return null; const s = toStage(SPOTS.gift.clone().add(V(0, .2, 0))); anchor.style.left = (s.x - 70) + 'px'; anchor.style.top = (s.y - 60) + 'px'; return anchor; };
+  G.idle = 1;
 }
 async function openGift() {
   W.inputOn = false; W.onWalk = null; giftH.setActive(false); clearPoint(); nudge(null);

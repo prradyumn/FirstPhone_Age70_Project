@@ -1,8 +1,8 @@
 /* Plays the world version of Stage 3 and screenshots each beat → ../shots/world_*.png
-   PORT=8778 node world.js   (serve ../game first: python3 -m http.server 8778 from game/) */
+   PORT=8777 node world.js   (serve ../game first: python3 -m http.server 8777 from game/) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const PORT = process.env.PORT || 8778, OUT = path.join(__dirname, '../shots'); fs.mkdirSync(OUT, { recursive: true });
+const PORT = process.env.PORT || 8777, OUT = path.join(__dirname, '../shots'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
@@ -10,7 +10,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const shot = async n => { await p.screenshot({ path: path.join(OUT, `world_${n}.png`) }); console.log('shot', n); };
   const click = async sel => { await p.locator(sel).first().click({ force: true, timeout: 3000 }).catch(e => console.log('click miss', sel)); };
-  await p.goto(`http://localhost:${PORT}/world.html?at=3`);
+  await p.goto(`http://localhost:${PORT}/index.html?at=3`);
   await wait(900); await click('#stage > div[style*="z-index:95"]'); /* skip the stage card */
   await wait(700); await shot('01a_sky'); await wait(1500); await shot('01b_fields'); await wait(1300); await shot('01c_gate'); await wait(1300); await shot('01d_arrive'); await wait(1800); await shot('02_dadi');
   const ready = () => p.waitForFunction(() => { const c = document.querySelector('#scene .cta'); return c && !c.classList.contains('off'); }, null, { timeout: 12000 });

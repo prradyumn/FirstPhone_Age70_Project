@@ -1,0 +1,13 @@
+{
+  "--cfu-bg": "#F1E9FB",
+  "--cfu-surface": "#FFFFFF",
+  "--cfu-surface-2": "#F7F4FD",
+  "--cfu-text": "#46206A",
+  "--cfu-muted": "#8F78A4",
+  "--cfu-accent": "#5B2E85",
+  "--cfu-accent-text": "#FFFFFF",
+  "--cfu-correct": "#1E9E57",
+  "--cfu-wrong": "#E0701B",
+  "--cfu-radius": "24px",
+  "--cfu-font": "'Chakra Petch', 'Inter', system-ui, sans-serif"
+}

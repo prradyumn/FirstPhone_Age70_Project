@@ -351,7 +351,7 @@ function showInfo() {
 /* no blurred photo behind screens any more: a clean background, so only the character, the dialogue and the action show */
 function setBG(wall) { const bg = $('#bg'); bg.classList.remove('on'); }
 function scene(name, wall) {
-  S.scene = name; closeModal(); S.build = null; sayReset(); $$('.cmoment,.pov').forEach(x => x.remove()); if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
+  S.scene = name; closeModal(); S.build = null; sayReset(); if (typeof G !== 'undefined') { G.idleHook = null; G.idle = 0; } $$('.hintpop').forEach(x => x.remove()); $$('.cmoment,.pov').forEach(x => x.remove()); if (typeof G !== 'undefined' && G.endCoach) { const e = G.endCoach; G.endCoach = null; e(true); } $$('.coach').forEach(c => c.remove()); if (typeof G !== 'undefined') G.coaching = false; (window.__phones || []).forEach(p => p.destroy()); window.__phones = []; clearTimeout(bubbleTimer); $$('.toast').forEach(t => t.remove()); stopVoice();
   $$('#cfuFrame,#cfuDone').forEach(x => x.remove()); const sc = $('#scene'); sc.innerHTML = ''; sc.className = ''; setBG(wall); $$('.nudge').forEach(n => n.remove());
   requestAnimationFrame(() => Motion.sceneIn(sc)); next(null); clearPoint(); objective(objFor(name));
   return sc;
@@ -854,6 +854,14 @@ function personaStrip(sc, who = 'dadi') {
 }
 function lightNeed(ctx) { const n = document.querySelector(`.pstrip .need[data-k="${ctx}"]`); if (!n) return; n.classList.add('lit'); n.classList.remove('ping'); void n.offsetWidth; n.classList.add('ping'); }
 /* a big picture of the persona on the left of play screens (a face, not a text panel) */
+/* choice screens: the person it is about on the left, the question and its options in one column on the right,
+   so the screen is filled and balanced (no empty half-screen). Returns the style for option i. */
+function choiceScreen(sc, { img, imgH = 600, title, lead }) {
+  if (img) sc.appendChild(h(`<img class="hero" src="${A(img)}" alt="" style="left:130px;bottom:150px;height:${imgH}px;max-width:520px;object-fit:contain">`));
+  sc.appendChild(h(`<div class="title" style="left:680px;right:70px;top:160px">${title}</div>`));
+  if (lead) sc.appendChild(h(`<div class="lead" style="left:680px;right:70px;top:240px">${lead}</div>`));
+  return (i, top = 340, gap = 128, x0 = 700, w = 1100) => `position:absolute;left:${x0}px;top:${top + i * gap}px;width:${w}px`;
+}
 function hero(sc, img, opts = {}) { const e = h(`<img class="hero" src="${A(img)}" alt="" style="left:${opts.x ?? 120}px;bottom:${opts.b ?? 150}px;height:${opts.h ?? 560}px">`); sc.appendChild(e); return e; }
 function dadiVoiceFor(key) { const l = DLINES[key]; if (l) say('dadi', l, { x: 110, y: 740, w: 600, near: true }); }
 
@@ -880,6 +888,7 @@ function sGift() {
      <div style="display:flex;gap:5px;align-items:center;height:80px">${Array.from({ length: 22 }, (_, i) => `<i style="display:block;width:7px;border-radius:4px;height:${14 + Math.abs(Math.sin(i * 1.7)) * 60}px;background:${i < 9 ? '#22D3EE' : '#ABEEF9'}"></i>`).join('')}</div>
      <div id="playVN" style="width:96px;height:96px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:38px;cursor:pointer">▶</div></div></div>`);
   sc.appendChild(ph);
+  sc.appendChild(h(`<div class="missioncard" style="left:860px;top:640px;width:880px"><img src="${A('ICN-CX_05_day')}" alt=""><div><small>YOUR MISSION</small>Set up Dadi’s phone so she can <u>call you all by herself</u>.</div></div>`));
   const play = () => say('dadi', DLINES.gift, { x: 860, y: 260, w: 880, hold: true, tag: 'VOICE NOTE' });
   $('#playVN').onclick = play; setTimeout(play, 600); next($('#playVN'));
   nudge('Listen to Dadi. Then press <b>I’M READY</b>.');
@@ -887,12 +896,11 @@ function sGift() {
 }
 function sGuess() {
   setStage(1); const sc = scene('guess'); HINTS.guess = 'There is no wrong answer. Pick what you think will be hardest for Dadi.';
-  sc.appendChild(h(`<div class="title" style="top:180px">What will be hardest for Dadi?</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:262px">Just a guess. There are no wrong answers.</div>`));
+  const at = choiceScreen(sc, { img: 'CHR-D_04_puzzled', imgH: 560, title: 'What will be hardest for Dadi?', lead: 'Just a guess. There are no wrong answers.' });
   const opts = [['A', 'Reading small words'], ['B', 'English words'], ['C', 'Too many apps'], ['D', 'Something else (type it)']];
   let pick = null; const go = cta('PIN MY GUESS', () => { S.guess = pick; S.guessText = (inp.value || '').trim(); S.ev.guess = { choice: pick, text: pick === 'D' ? S.guessText : GUESSES[pick] }; pinGuess(); sSetup(); }, { off: true, offMsg: 'Pick a guess first' });
-  const inp = h(`<input class="txt" placeholder="Type your guess…" style="position:absolute;left:220px;top:700px;width:1480px;display:none">`);
-  opts.forEach(([l, t], i) => { const m = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${380 + Math.floor(i / 2) * 150}px;width:728px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+  const inp = h(`<input class="txt" placeholder="Type your guess…" style="position:absolute;left:700px;top:820px;width:1100px;display:none">`);
+  opts.forEach(([l, t], i) => { const m = h(`<button class="mcq" style="${at(i, 330, 120)}"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     m.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); m.classList.add('sel'); pick = l; SFX.ui(); inp.style.display = l === 'D' ? 'block' : 'none'; if (l === 'D') inp.focus(); go.setOff(false); nudge('Good guess! Press <b>PIN MY GUESS</b>.'); }; sc.appendChild(m); });
   nudge('Tap <b>one</b> guess.'); next($('.mcq', sc));
   sc.appendChild(inp); sc.appendChild(go);
@@ -1033,12 +1041,11 @@ function sBeDadi(retry = false) {
 }
 function sUnlock() {
   setStage(3); const sc = scene('unlock'); HINTS.unlock = 'Look at your guess. Did Dadi have that problem?';
-  sc.appendChild(h(`<div class="title" style="top:160px">You found ${S.cards.length} problems!</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:242px">A first try is meant to show what’s wrong. Now you fix them, one at a time.</div>`));
-  const wrap = h(`<div style="position:absolute;left:220px;top:360px;width:1480px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center"></div>`); wrap.innerHTML = S.cards.map(id => cardHTML(id)).join(''); sc.appendChild(wrap);
+  choiceScreen(sc, { img: 'CHR-D_08_phone_far_squint', imgH: 640, title: `You found ${S.cards.length} problems!`, lead: 'A first try is meant to show what’s wrong. Now you fix them, one at a time.' });
+  const wrap = h(`<div class="bigcards" style="position:absolute;left:700px;top:340px;width:1100px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center"></div>`); wrap.innerHTML = S.cards.map(id => cardHTML(id)).join(''); sc.appendChild(wrap);
   const gmap = { A: ['small'], B: ['words'], C: ['many', 'wrongapp'] }; const hit = S.guess && gmap[S.guess] && gmap[S.guess].some(c => S.cards.includes(c));
   const extra = S.cards.length - (hit ? 1 : 0); S.ev.guessMatched = !!hit;
-  sc.appendChild(h(`<div style="position:absolute;left:220px;top:760px;width:1480px;display:flex;gap:18px;align-items:center;background:var(--yellow);border:4px solid #fff;border-radius:24px;padding:18px 26px;font-weight:600;font-size:28px"><span style="font-size:36px">📌</span><span><b>Your guess:</b> ${esc(S.guess === 'D' ? (S.guessText || 'Something else') : GUESSES[S.guess] || '—')}. ${hit ? `Dadi had this problem, plus ${extra} more!` : `Dadi hit ${S.cards.length} other problems first.`}</span></div>`));
+  sc.appendChild(h(`<div style="position:absolute;left:700px;top:740px;width:1100px;display:flex;gap:18px;align-items:center;background:var(--yellow);border:4px solid #fff;border-radius:24px;padding:18px 26px;font-weight:600;font-size:28px"><span style="font-size:36px">📌</span><span><b>Your guess:</b> ${esc(S.guess === 'D' ? (S.guessText || 'Something else') : GUESSES[S.guess] || '—')}. ${hit ? `Dadi had this problem, plus ${extra} more!` : `Dadi hit ${S.cards.length} other problems first.`}</span></div>`));
   Motion.rows($$('.dcard', wrap), .3); nudge('These cards are your clues. Press <b>START FIXING</b>.');
   sc.appendChild(cta('START FIXING', () => { S.guessRevealed = true; S.sprintLoop = 1; Motion.shrinkOut(sAsk, 'Your cards are saved to your design log'); }, { ready: true }));
 }
@@ -1047,14 +1054,13 @@ function sAsk() {
   if (gate(4, sAsk)) return;
   setStage(4); const sc = scene('ask'); stepper(sc, 0, S.sprintLoop);
   HINTS.ask = 'Each question comes from a problem you found. Pick ONE. Next, you can only change the tool that answers it.';
-  sc.appendChild(h(`<div class="title" style="top:170px">What will you test ${S.sprintLoop > 1 ? 'next' : 'first'}?</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:252px">Pick <b>ONE</b> question. Then you change just <b>ONE</b> thing to find out.</div>`));
+  const at = choiceScreen(sc, { img: 'CHR-A_03_student', imgH: 520, title: `What will you test ${S.sprintLoop > 1 ? 'next' : 'first'}?`, lead: 'Pick <b>ONE</b> question. Then change just <b>ONE</b> thing to find out.' });
   const avail = QTILES.filter(q => !S.answeredQ.includes(q.id));
   const linked = avail.filter(q => q.cards.some(c => S.cards.includes(c))); const others = avail.filter(q => !linked.includes(q));
   const tiles = [...linked, ...others].slice(0, 4); let pick = null;
   const go = cta('BUILD IT', () => { S.curQ = pick; sBuild(); }, { off: true, offMsg: 'Pick one question' });
   tiles.forEach((q, i) => { const from = q.cards.filter(c => S.cards.includes(c));
-    const m = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${390 + Math.floor(i / 2) * 190}px;width:728px">${from.length ? `<span class="tag">FROM YOUR CARDS ${from.map(c => `<img src="${A(CARDS[c].ic)}" alt="">`).join('')}</span>` : ''}<span class="lt">${'ABCD'[i]}</span><span class="tx">${q.q}</span><span class="rd"></span></button>`);
+    const m = h(`<button class="mcq" style="${at(i, 350, 135)}">${from.length ? `<span class="tag">FROM YOUR CARDS ${from.map(c => `<img src="${A(CARDS[c].ic)}" alt="">`).join('')}</span>` : ''}<span class="lt">${'ABCD'[i]}</span><span class="tx">${q.q}</span><span class="rd"></span></button>`);
     m.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); m.classList.add('sel'); pick = q; SFX.ui(); go.setOff(false); nudge('Good! Now press <b>BUILD IT</b>.'); }; sc.appendChild(m); });
   nudge('Tap <b>one</b> question.'); next($('.mcq', sc));
   sc.appendChild(go);
@@ -1070,6 +1076,7 @@ function sBuild() {
   let go = null;
   toolkitPanel(right, cfg, { title: 'CHANGE ONE THING', mode: 'focus', keys: TK_BASE, unlocked: q.ctl, hl: q.ctl, walls: false, onChange: redraw });
   const done = () => { const b = stopBuild(); S.curBuild = { secs: b.secs, inside: b.inside, changes: cfgDiff(S.preBuild, cfg) }; if (b.inside) addPoints(20, 'Built inside the 60-second clock'); sTest(); };
+  hero(sc, 'CHR-D_08_phone_far_squint', { x: 230, b: 150, h: 420 });
   go = cta('TEST AS DADI', done, { off: true }); sc.appendChild(go);
   redraw(); nudge('Change the <b>one</b> tool on the right.'); next($('.tk-row.hl', right));
   const changed = () => cfgDiff(S.preBuild, cfg).length > 0;
@@ -1130,8 +1137,7 @@ function sLog(m) {
 function sLogAsk(m, prev) {
   const sc = scene('log'); stepper(sc, 3, S.sprintLoop); const q = S.curQ;
   HINTS.log = 'Did your ONE change help Dadi? Keep it, undo it, or keep it and fix more next round.';
-  sc.appendChild(h(`<div class="title" style="top:170px">Did your change help Dadi?</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:252px">You tested: ${esc(q.q)}</div>`));
+  const at = choiceScreen(sc, { img: m.success ? 'CHR-D_05_laughing' : 'CHR-D_04_puzzled', imgH: 560, title: 'Did your change help Dadi?', lead: `You tested: ${esc(q.q)}` });
   const ans = [['A', 'Yes! Keep it'], ['B', 'No. Undo it'], ['C', 'A bit. Keep it, she needs more']]; let pick = null;
   const go = cta(S.sprintLoop < 3 ? 'NEXT ROUND' : 'DADI’S DAY', () => {
     if (pick === 'B') { S.cfg = S.preBuild; }
@@ -1139,7 +1145,7 @@ function sLogAsk(m, prev) {
     S.answeredQ.push(q.id); S.lastMetrics = m;
     if (S.sprintLoop < 3) { S.sprintLoop++; sAsk(); } else Motion.shrinkOut(sDayIntro, '3 rounds saved to your design log');
   }, { off: true, offMsg: 'Pick an answer first' });
-  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:460px;top:${360 + i * 140}px;width:1000px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+  ans.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="${at(i, 370, 140)}"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; SFX.ui(); go.setOff(false); nudge('Press <b>' + (S.sprintLoop < 3 ? 'NEXT ROUND' : 'DADI’S DAY') + '</b>.'); }; sc.appendChild(b); });
   nudge('Tap <b>one</b> answer.'); next($('.mcq', sc));
   sc.appendChild(go);
@@ -1165,6 +1171,7 @@ function taskStrip(sc, cur) {
 function quickBuild(title, keys, onDone, sub, backScene, suggest) {
   const sc = scene('quick'); const cfg = S.cfg; const pre = clone(cfg);
   HINTS.quick = suggest ? 'Try the suggested tools first. Make sure you don’t break what already works.' : 'Fix what stops her, without breaking what already works.';
+  hero(sc, S.stage >= 7 ? 'CHR-R_02_cheerful_grin' : 'CHR-D_02_warm_smile', { x: 200, b: 150, h: 400 });
   sc.appendChild(h(`<div class="qbubble" style="left:110px;top:200px;width:590px"><small>GET THE PHONE READY</small><div class="q">${title.replace(/^Get ready: /, '')}</div>${sub ? `<div class="from" style="font-size:23px;line-height:1.35">${sub}</div>` : ''}</div>`));
   let phone; const redraw = () => { phone && phone.destroy(); $$('.phone', sc).forEach(p => p.remove()); phone = Phone(sc, { cfg, mode: 'player', x: 755, y: 130, youName: S.name, speedTo: S.stage >= 7 ? 'mohan' : 'beta' }); phone.el.style.transform = 'scale(.98)'; phone.el.style.transformOrigin = 'top left'; };
   const right = h(`<div class="panel" style="left:1180px;top:200px;width:660px"></div>`); sc.appendChild(right);
@@ -1187,8 +1194,8 @@ function sDayIntro() {
   HINTS.dayIntro = 'Each job adds one new thing from Dadi’s real day. After each job, we check the earlier jobs still work.';
   sc.appendChild(h(`<div class="title" style="top:150px">Real life is harder than one call</div>`));
   sc.appendChild(h(`<div class="lead" style="top:232px">4 jobs from Dadi’s day. After each job, we check the earlier jobs <b>still work</b>.</div>`));
-  const row = h(`<div style="position:absolute;left:270px;top:330px;width:1380px;display:flex;gap:20px"></div>`);
-  DAY.forEach((d, i) => row.appendChild(h(`<div style="flex:1;background:#fff;border:4px solid var(--purple);border-radius:24px;padding:16px;text-align:center"><img src="${A(d.img)}" style="height:240px"><div style="font-weight:700;font-size:30px">${i + 1}. ${d.title}</div><div style="font-family:Inter;font-weight:600;font-size:21px;color:var(--dgray);line-height:1.3">${d.cond}</div></div>`)));
+  const row = h(`<div style="position:absolute;left:150px;top:310px;width:1620px;display:flex;gap:24px"></div>`);
+  DAY.forEach((d, i) => row.appendChild(h(`<div style="flex:1;background:#fff;border:4px solid var(--purple);border-radius:24px;padding:16px;text-align:center"><img src="${A(d.img)}" style="height:330px"><div style="font-weight:700;font-size:30px">${i + 1}. ${d.title}</div><div style="font-family:Inter;font-weight:600;font-size:21px;color:var(--dgray);line-height:1.3">${d.cond}</div></div>`)));
   sc.appendChild(row);
   Motion.rows([...row.children], .3); nudge('Meet her 4 jobs. Press <b>START HER DAY</b>.');
   sc.appendChild(cta('START HER DAY', () => sDayPrep(0), { ready: true }));
@@ -1266,15 +1273,14 @@ const STD = [
 function sStandard() {
   if (gate(6, sStandard)) return;
   setStage(6); const sc = scene('standard'); HINTS.standard = 'Pick the jobs that MATTER to Dadi, not the easy ones. What must she do alone?';
-  sc.appendChild(h(`<div class="title" style="top:160px;font-size:54px">What must Dadi do ALL BY HERSELF?</div>`));
-  sc.appendChild(h(`<div class="lead" style="top:242px"><b>You</b> decide when the phone is ready. Tap every job she <b>must</b> do alone.</div>`));
+  choiceScreen(sc, { img: 'CHR-D_02_warm_smile', imgH: 560, title: 'What must Dadi do ALL BY HERSELF?', lead: '<b>You</b> decide when the phone is ready. Tap every job she <b>must</b> do alone.' });
   const sel = new Set();
   const go = cta('CHECK MY PHONE', () => {
     const tiles = [...sel].map(i => STD[i]);
     if (!tiles.some(t => t[0] === 'call')) { say('dadi', DLINES.flag, { x: 560, y: 760 }); modal('Dadi has a question', `<p>“Beta, if I can’t call you, what is this phone for?”</p><p>Your list is missing the call to her grandchild.</p>`, [['ADD THE CALL', () => { closeModal(); }], ['KEEP MY LIST', () => { closeModal(); S.stdFlagged = true; sCheck([...sel]); }]], 'DADI NOTICED'); return; }
     sCheck([...sel]);
   }, { off: true, offMsg: 'Pick at least one job' });
-  STD.forEach((t, i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${350 + Math.floor(i / 2) * 140}px;width:728px;min-height:112px"><span class="lt"> </span><span class="tx">${t[1]}<br><span style="color:var(--teal);font-size:24px">${t[2]}</span></span></button>`);
+  STD.forEach((t, i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 1260 : 700}px;top:${340 + Math.floor(i / 2) * 140}px;width:540px;min-height:118px"><span class="lt"> </span><span class="tx">${t[1]}<br><span style="color:var(--teal);font-size:24px">${t[2]}</span></span></button>`);
     b.onclick = () => { if (sel.has(i)) { sel.delete(i); b.classList.remove('sel'); b.querySelector('.lt').textContent = ' '; } else { sel.add(i); b.classList.add('sel'); b.querySelector('.lt').textContent = '✓'; } SFX.ui(); go.setOff(!sel.size); if (sel.size) nudge('Tap more if she needs them. Then <b>CHECK MY PHONE</b>.'); }; sc.appendChild(b); });
   nudge('Tap every job Dadi <b>must</b> do alone.'); next($('.mcq', sc));
   sc.appendChild(go);
@@ -1366,10 +1372,10 @@ function sRaghuResult(res) {
 }
 function sPrinciple() {
   setStage(7); setHint(false); const sc = scene('principle');
-  sc.appendChild(h(`<div class="title" style="top:130px;font-size:50px">What big idea did you learn?</div>`));
-  sc.appendChild(h(`<div class="qbubble" style="left:220px;top:215px;width:1480px;display:flex;gap:40px"><div style="flex:1"><small>FEATURE</small><div class="q" style="font-size:27px">One button, like a photo button.</div></div><div style="flex:1"><small>IDEA</small><div class="q" style="font-size:27px">WHY it works. A good idea helps <b>both</b> Dadi and Raghu Kaka.</div></div></div>`));
+  choiceScreen(sc, { img: 'CHR-R_05_delighted_laugh', imgH: 560, title: 'What big idea did you learn?' });
+  sc.appendChild(h(`<div class="qbubble" style="left:700px;top:240px;width:1100px;display:flex;gap:40px"><div style="flex:1"><small>FEATURE</small><div class="q" style="font-size:27px">One button, like a photo button.</div></div><div style="flex:1"><small>IDEA</small><div class="q" style="font-size:27px">WHY it works. A good idea helps <b>both</b> Dadi and Raghu Kaka.</div></div></div>`));
   const opts = [['A', 'Show, don’t write: use pictures, not words', true], ['B', 'Hindi words', false], ['C', 'Make the most important job one BIG button', true], ['D', 'A photo button', false]];
-  let pick = null, warned = false; const inp = h(`<input class="txt" placeholder="✎  Or write your own idea…" style="position:absolute;left:220px;top:740px;width:1480px">`);
+  let pick = null, warned = false; const inp = h(`<input class="txt" placeholder="✎  Or write your own idea…" style="position:absolute;left:700px;top:720px;width:1100px">`);
   const go = cta('THAT’S MY IDEA', () => {
     const own = inp.value.trim(); const o = opts.find(x => x[0] === pick); const isP = own ? null : !!(o && o[2]);
     if (!own && o && !o[2] && !warned) { warned = true; modal('That’s a feature', `<p>“${o[1]}” is one button. <b>Why</b> did it help? Pick the idea that works for Dadi AND Raghu Kaka.</p>`, [['THINK AGAIN', closeModal]], 'ONE MORE THINK'); return; }
@@ -1377,7 +1383,7 @@ function sPrinciple() {
     $$('#scene .cta').forEach(c => c.remove()); nudge(null);
     say('raghu', RLINES.end, { x: 560, y: 790 }); whenQuiet(() => Motion.shrinkOut(sCall, 'Your big idea is saved'), 600);
   }, { off: true, offMsg: 'Pick or write an idea' });
-  opts.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 972 : 220}px;top:${400 + Math.floor(i / 2) * 160}px;width:728px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
+  opts.forEach(([l, t], i) => { const b = h(`<button class="mcq" style="position:absolute;left:${i % 2 ? 1260 : 700}px;top:${410 + Math.floor(i / 2) * 150}px;width:540px"><span class="lt">${l}</span><span class="tx">${t}</span><span class="rd"></span></button>`);
     b.onclick = () => { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = l; inp.value = ''; SFX.ui(); go.setOff(false); }; sc.appendChild(b); });
   inp.oninput = () => { if (inp.value.trim()) { $$('.mcq', sc).forEach(x => x.classList.remove('sel')); pick = null; go.setOff(false); } };
   nudge('Tap the <b>idea</b> (the WHY), not just a button.'); next($('.mcq', sc));
@@ -1389,40 +1395,31 @@ function sCall() {
   setStage(8); setHint(true); const sc = scene('call', 'WP_03_diwali'); HINTS.call = 'Your phone is ringing!';
   const ph = h(`<div class="phone ring" style="left:765px;top:150px;transform:scale(.92);transform-origin:top left"><div class="scr" style="background:linear-gradient(#2b1544,#5b2e85)"><div class="incoming" style="background:transparent"><img class="ph" src="${A('CHR-A_01_dadi')}"><div class="nm">Dadi ❤</div><div style="opacity:.8">Video call…</div><div class="bigans" id="ansD">☎ ANSWER</div></div></div></div>`);
   sc.appendChild(ph); const rt = setInterval(() => SFX.ring(), 1500); SFX.ring();
-  sc.appendChild(h(`<div style="position:absolute;left:150px;top:380px;width:520px;font-weight:600;font-size:30px;line-height:1.35">Diwali night, in the city.<br>Your phone is ringing…<br><span style="color:var(--teal)">Nobody helped her dial.</span></div>`));
+  sc.appendChild(h(`<img class="hero" src="${A('CHR-A_03_student')}" alt="" style="right:150px;bottom:150px;height:560px">`));
+  sc.appendChild(h(`<div style="position:absolute;left:150px;top:360px;width:560px;font-weight:700;font-size:40px;line-height:1.3">Diwali night, in the city.<br>Your phone is ringing…<br><span style="color:var(--teal)">Nobody helped her dial.</span></div>`));
   nudge('Your phone is ringing! Tap <b>ANSWER</b>.'); setTimeout(() => point(ph.querySelector('#ansD')), 1500);
   ph.querySelector('#ansD').onclick = () => { nudge('');
     clearInterval(rt); ph.classList.remove('ring'); SFX.good(); confetti(120);
     ph.querySelector('.scr').innerHTML = `<div style="position:absolute;inset:0;background:url(${A('WP_03_diwali')}) center/cover"></div><img src="${A('CHR-D_07_phone_call')}" style="position:absolute;left:30px;bottom:44px;height:620px"><div style="position:absolute;left:0;right:0;bottom:60px;text-align:center"><span style="background:rgba(0,0,0,.55);color:#fff;border-radius:20px;padding:8px 20px;font-family:Inter;font-weight:800">Dadi · 00:0${1}</span></div>`;
     say('dadi', DLINES.final.replace('Beta', S.name && S.name !== 'Beta' ? S.name : 'Beta'), { x: 1160, y: 400, w: 640, hold: true, vo: 'final' });
-    sc.appendChild(cta('ONE LAST CHECK', sCFU));
-    nudge('Dadi called you! One last quick check. Press <b>ONE LAST CHECK</b>.');
+    /* the button comes after Dadi has finished speaking */
+    whenQuiet(() => { sc.appendChild(cta('SEE MY RESULTS', sResults, { ready: true })); nudge('Dadi called you all by herself! Press <b>SEE MY RESULTS</b>.'); }, 400);
   };
 }
-/* ---------------- END-OF-MISSION CHECK (CFU) ----------------
-   cfu.html is built from tools/cfu/cfu-data.json with the SKAI CFU template. It sits outside the
-   scaled stage (full window) so its text keeps its real size, and reports back by postMessage. */
-function sCFU() {
-  setStage(8); scene('cfu'); HINTS.cfu = 'Answer each question. Your first answer is the one that counts.';
-  const frame = h(`<iframe id="cfuFrame" src="cfu.html" title="Check your understanding"></iframe>`);
-  const done = h(`<button id="cfuDone" type="button">SEE MY RESULTS →</button>`);
-  document.body.append(frame, done);
-  const onMsg = e => { const d = e.data; if (e.source !== frame.contentWindow || !d || d.type !== 'skai-cfu-complete') return; S.ev.cfu = d.payload; done.classList.add('on'); SFX.good(); };
-  addEventListener('message', onMsg);
-  done.onclick = () => { removeEventListener('message', onMsg); SFX.ui(); sResults(); };
-}
 function sResults() {
-  setStage(8); const sc = scene('results'); HINTS.results = 'Copy your design log to share it with your teacher.';
+  setStage(8); const sc = scene('results'); HINTS.results = 'Press Next for the end-of-mission check. You can copy your design log for your teacher first.';
   sc.appendChild(h(`<div style="position:absolute;left:150px;top:140px;width:760px;height:730px;background:var(--purple);border:6px solid #fff;border-radius:32px;text-align:center;color:#fff;padding:26px">
     <img src="${A('KEY_02_badge')}" style="height:380px"><div style="font-weight:700;font-size:44px;color:var(--yellow);margin-top:6px">★ ${S.points.toLocaleString('en-IN')} points</div>
     <div style="font-weight:500;font-size:26px;line-height:1.38;margin-top:14px">You designed for someone whose life is very different from yours, and you tested it from inside her day.</div></div>`));
   const ev = S.ev; const qs = ev.sprint.map(s => s.question.replace(/^Will /, '').replace(/\?$/, '')).slice(0, 3);
-  const log = [['PROBLEMS YOU FOUND', `${S.cards.length} Discovery Cards · ${[...new Set(S.cards.map(c => CARDS[c].ctx))].join(', ')}`], ['QUESTIONS YOU TESTED', qs.join(' · ') || '—'], ['YOUR “READY” LIST', ev.standard ? `${ev.standard.tiles.length} jobs she must do alone · ${ev.standard.decision === 'ship' ? 'all passed' : 'sent with some problems'}` : '—'], ['FOR RAGHU KAKA', `${ev.raghu.loops.reduce((n, l) => n + (l.changes || []).length, 0)} changes, each linked to his needs`], ['YOUR BIG IDEA', ev.raghu.principle ? ev.raghu.principle.text : '—'], ...(ev.cfu ? [['QUICK CHECK', `${ev.cfu.score.correct} of ${ev.cfu.score.total} right on your first try`]] : [])];
+  const log = [['PROBLEMS YOU FOUND', `${S.cards.length} Discovery Cards · ${[...new Set(S.cards.map(c => CARDS[c].ctx))].join(', ')}`], ['QUESTIONS YOU TESTED', qs.join(' · ') || '—'], ['YOUR “READY” LIST', ev.standard ? `${ev.standard.tiles.length} jobs she must do alone · ${ev.standard.decision === 'ship' ? 'all passed' : 'sent with some problems'}` : '—'], ['FOR RAGHU KAKA', `${ev.raghu.loops.reduce((n, l) => n + (l.changes || []).length, 0)} changes, each linked to his needs`], ['YOUR BIG IDEA', ev.raghu.principle ? ev.raghu.principle.text : '—']];
   sc.appendChild(h(`<div class="panel" style="left:980px;top:140px;width:840px;height:730px"><h4>YOUR DESIGN LOG</h4>${log.map(([k, v]) => `<div style="margin-bottom:${log.length > 5 ? 12 : 20}px"><div style="font-weight:600;font-size:17px;color:var(--teal);letter-spacing:.5px">${k}</div><div style="font-weight:500;font-size:25px;line-height:1.3">${esc(v)}</div></div>`).join('')}</div>`));
   S.ev.points = S.points; S.ev.finished = new Date().toISOString();
-  Motion.drop($('img', sc), .2); nudge('Copy your design log to share it with your teacher.');
-  sc.appendChild(cta('COPY DESIGN LOG', async () => { const txt = JSON.stringify(S.ev, null, 2); try { await navigator.clipboard.writeText(txt); toast('✔', 'Design log copied. Paste it for your teacher.'); } catch (e) { modal('Your design log', `<textarea style="width:100%;height:420px;font-family:monospace;font-size:14px;border-radius:12px;padding:12px">${esc(txt)}</textarea>`, [['CLOSE', closeModal]]); } }, { ready: true, style: 'left:700px;top:935px' }));
-  sc.appendChild(cta('PLAY AGAIN', () => location.reload(), { cls: 'ghost', style: 'left:1230px;top:935px' }));
+  Motion.drop($('img', sc), .2);
+  /* SKAI CFU: the last screen's Next opens cfu.html (the end-of-mission check). Copy log stays as the quieter choice. */
+  sc.appendChild(cta('COPY DESIGN LOG', async () => { const txt = JSON.stringify(S.ev, null, 2); try { await navigator.clipboard.writeText(txt); toast('✔', 'Design log copied. Paste it for your teacher.'); } catch (e) { modal('Your design log', `<textarea style="width:100%;height:420px;font-family:monospace;font-size:14px;border-radius:12px;padding:12px">${esc(txt)}</textarea>`, [['CLOSE', closeModal]]); } }, { cls: 'ghost', style: 'left:700px;top:935px' }));
+  sc.appendChild(cta('Next', () => { window.location.href = 'cfu.html'; }, { ready: true, style: 'left:1230px;top:935px' }));
+  nudge('Press <b>Next</b> for a quick check of what you learned.');
 }
 /* =========================================================
    Motion (GSAP): stage title cards, card flights, counters.
@@ -1472,7 +1469,7 @@ const Motion = (() => {
       <div style="position:absolute;width:520px;height:520px;border-radius:50%;background:rgba(34,211,238,.12);right:-120px;top:-160px" class="rg"></div>
       <div style="color:#fff;width:720px"><div class="sn" style="font-weight:700;font-size:30px;letter-spacing:3px;color:#22D3EE">STAGE ${n} OF 8</div>
       <div class="st" style="font-weight:700;font-size:110px;line-height:1.02;margin:8px 0 16px">${t}</div><div class="ss" style="font-weight:600;font-size:34px;opacity:.92">${sub}</div>
-      <div class="bar" style="margin-top:34px;height:10px;width:520px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:${n / 8 * 100}%;background:#22D3EE;border-radius:6px"></i></div></div>
+      <div class="mline">🎯 Mission: set up Dadi’s phone so she can call you all by herself</div><div class="bar" style="margin-top:24px;height:10px;width:520px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:${n / 8 * 100}%;background:#22D3EE;border-radius:6px"></i></div></div>
       <img src="${A(img)}" class="si" style="width:560px;border-radius:32px;border:8px solid #fff;box-shadow:0 30px 60px rgba(0,0,0,.35)"></div>`);
     $('#stage').appendChild(ov); SFX.ui();
     /* the next stage is built under the card; if the card is tapped away early, still build it (never a dead end) */
@@ -1588,11 +1585,32 @@ function currentTarget() {
   const ctas = $$('#scene .cta').filter(c => !c.classList.contains('off'));
   return ctas.length ? ctas[ctas.length - 1] : null;
 }
-document.addEventListener('pointerdown', () => { G.idle = 0; clearPoint(); }, true);
+/* NEVER STUCK: one idle system for every screen.
+   4 s  → the hand + soft glow on the next thing to do (G.idleHook can supply it, e.g. the gift in the 3D world)
+   10 s → the yellow "do this" line pulses and the hint bulb wiggles
+   18 s → the full hint for this screen pops up by the bulb (not in Raghu Kaka's no-hints stage)
+   Any tap starts over. The clock pauses while someone is talking (the player is listening). */
+document.addEventListener('pointerdown', () => { G.idle = 0; clearPoint(); $$('.hintpop').forEach(x => x.remove()); }, true);
+function hintPop() {
+  const t = HINTS[S.scene]; if (!t || $('#hintBtn').classList.contains('off')) return;
+  $$('.hintpop').forEach(x => x.remove());
+  const p = h(`<div class="hintpop"><b>💡 HINT</b>${t}</div>`); $('#stage').appendChild(p); SFX.ui();
+  setTimeout(() => p.remove(), 8000);
+}
 setInterval(() => {
   if (G.coaching || $('#modal.on') || [...document.querySelectorAll('#stage > div')].some(d => d.style.zIndex === '95')) return;
-  if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) { const t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)); if (!t) return; if (++G.idle === 6) point(t); return; }
-  if (++G.idle === 4) point(currentTarget());
+  if (typeof sayBusy !== 'undefined' && sayBusy) return;
+  const n = ++G.idle;
+  if (n === 4 || n === 24) {
+    let t = null;
+    if (G.idleHook) t = G.idleHook();
+    else if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)) || null; /* the phone itself has its own step glow */
+    else t = currentTarget();
+    if (t) point(t);
+  }
+  if (n === 10) { const nd = $('.nudge'); if (nd) { nd.classList.remove('flash'); void nd.offsetWidth; nd.classList.add('flash'); } const hb = $('#hintBtn'); hb.classList.remove('talk'); void hb.offsetWidth; hb.classList.add('talk'); }
+  if (n === 18) hintPop();
+  if (n >= 40) G.idle = 9; /* keep reminding gently */
 }, 1000);
 
 /* "Where am I" bar (top). It only names the stage and the step. What to DO lives in one place: the yellow nudge. */

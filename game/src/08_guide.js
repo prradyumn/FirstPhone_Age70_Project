@@ -46,11 +46,32 @@ function currentTarget() {
   const ctas = $$('#scene .cta').filter(c => !c.classList.contains('off'));
   return ctas.length ? ctas[ctas.length - 1] : null;
 }
-document.addEventListener('pointerdown', () => { G.idle = 0; clearPoint(); }, true);
+/* NEVER STUCK: one idle system for every screen.
+   4 s  → the hand + soft glow on the next thing to do (G.idleHook can supply it, e.g. the gift in the 3D world)
+   10 s → the yellow "do this" line pulses and the hint bulb wiggles
+   18 s → the full hint for this screen pops up by the bulb (not in Raghu Kaka's no-hints stage)
+   Any tap starts over. The clock pauses while someone is talking (the player is listening). */
+document.addEventListener('pointerdown', () => { G.idle = 0; clearPoint(); $$('.hintpop').forEach(x => x.remove()); }, true);
+function hintPop() {
+  const t = HINTS[S.scene]; if (!t || $('#hintBtn').classList.contains('off')) return;
+  $$('.hintpop').forEach(x => x.remove());
+  const p = h(`<div class="hintpop"><b>💡 HINT</b>${t}</div>`); $('#stage').appendChild(p); SFX.ui();
+  setTimeout(() => p.remove(), 8000);
+}
 setInterval(() => {
   if (G.coaching || $('#modal.on') || [...document.querySelectorAll('#stage > div')].some(d => d.style.zIndex === '95')) return;
-  if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) { const t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)); if (!t) return; if (++G.idle === 6) point(t); return; }
-  if (++G.idle === 4) point(currentTarget());
+  if (typeof sayBusy !== 'undefined' && sayBusy) return;
+  const n = ++G.idle;
+  if (n === 4 || n === 24) {
+    let t = null;
+    if (G.idleHook) t = G.idleHook();
+    else if (['beDadi', 'test', 'dayPlay', 'raghuTest'].includes(S.scene)) t = $$('#scene .cta:not(.off)').find(c => !/STOP|GIVE UP/.test(c.textContent)) || null; /* the phone itself has its own step glow */
+    else t = currentTarget();
+    if (t) point(t);
+  }
+  if (n === 10) { const nd = $('.nudge'); if (nd) { nd.classList.remove('flash'); void nd.offsetWidth; nd.classList.add('flash'); } const hb = $('#hintBtn'); hb.classList.remove('talk'); void hb.offsetWidth; hb.classList.add('talk'); }
+  if (n === 18) hintPop();
+  if (n >= 40) G.idle = 9; /* keep reminding gently */
 }, 1000);
 
 /* "Where am I" bar (top). It only names the stage and the step. What to DO lives in one place: the yellow nudge. */

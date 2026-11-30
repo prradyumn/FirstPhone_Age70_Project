@@ -602,3 +602,15 @@ img.hero.talking,img.char.talking{animation:talkBob .42s ease-in-out infinite al
 /* clean screens: no blurred photo behind screens, no decorative blobs, and tutorials dim softly without blurring */
 #bg,.decor{display:none !important}
 .coach .dim{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+/* mission card (gift screen) and the mission line on every stage card: the goal is always in view */
+.missioncard{position:absolute;display:flex;align-items:center;gap:20px;background:var(--yellow);border:4px solid #fff;border-radius:26px;padding:18px 26px;box-shadow:0 10px 24px rgba(91,46,133,.18);font-weight:700;font-size:32px;line-height:1.2;color:var(--purple)}
+.missioncard img{width:84px;height:84px;object-fit:contain;flex:none}
+.missioncard small{display:block;font-size:17px;letter-spacing:1px;opacity:.75}
+.mline{margin-top:26px;display:inline-block;background:rgba(254,231,20,.95);color:var(--purple);border-radius:16px;padding:10px 20px;font-weight:700;font-size:26px}
+/* unlock: bigger Discovery Cards */
+.bigcards .dcard{width:250px}
+.bigcards .dcard img{height:96px}
+/* the full hint, popped up by the bulb when a player has been idle a while */
+.hintpop{position:absolute;left:40px;bottom:140px;max-width:640px;z-index:58;background:#fff;border:4px solid var(--purple);border-radius:24px;padding:16px 22px;font-family:Inter,sans-serif;font-weight:600;font-size:25px;line-height:1.35;color:var(--dgray);box-shadow:0 14px 30px rgba(40,15,60,.25);animation:popIn .4s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
+.hintpop b{display:block;font-family:'Chakra Petch',sans-serif;font-size:18px;letter-spacing:1px;color:var(--purple);margin-bottom:4px}
+.cta span{text-transform:uppercase}

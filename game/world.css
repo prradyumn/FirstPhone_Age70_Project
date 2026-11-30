@@ -55,3 +55,5 @@ body.world #bottomLines{display:none}
 /* cartoon iris wipe between the world and the next screen */
 .w-iris{position:absolute;inset:0;z-index:97;pointer-events:none;background:#2a1440;--r:1400px;--x:960px;--y:540px;
   -webkit-mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 2px));mask:radial-gradient(circle at var(--x) var(--y),transparent var(--r),#000 calc(var(--r) + 2px))}
+/* guidance overlays sit ON TOP of buttons: they must never take the tap (the first tap on a newly-ready button was swallowed) */
+body.world .glow,body.world .pointer,body.world .hintpop,body.world .toast{pointer-events:none !important}

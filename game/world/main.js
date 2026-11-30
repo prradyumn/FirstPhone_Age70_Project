@@ -11,7 +11,7 @@ window.sBeDadiIntro = () => wBeDadiIntro(classic.sBeDadiIntro);
 if (ok) buildWorld().catch(e => console.error('world build failed', e)); /* load the village while the player is on the title */
 
 buildChrome(); fit();
-window.__G = { S, sProblem, sTitle, sGift, sGuess, sSetupIntro, sSetup, sBeDadiIntro: window.sBeDadiIntro, sBeDadi, sUnlock, sAsk, sBuild, sTest, sLog, sDayIntro, sDayPrep, sDayPlay, sDayAfter, sStandard, sCheck, sRaghuIntro, sRaghuBuild, sRaghuTest, sRaghuResult, sPrinciple, sCall, sCFU, sResults, awardCard, evaluate, setStage };
+window.__G = { S, sProblem, sTitle, sGift, sGuess, sSetupIntro, sSetup, sBeDadiIntro: window.sBeDadiIntro, sBeDadi, sUnlock, sAsk, sBuild, sTest, sLog, sDayIntro, sDayPrep, sDayPlay, sDayAfter, sStandard, sCheck, sRaghuIntro, sRaghuBuild, sRaghuTest, sRaghuResult, sPrinciple, sCall, sResults, awardCard, evaluate, setStage };
 window.__W = W;
 
 /* ?at=3 jumps straight into the world stage (for testing) */
